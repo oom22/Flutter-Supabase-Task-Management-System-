@@ -1,7 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:meta/meta.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -18,9 +20,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       try {
         emit(AuthLoading());
 
-        await Supabase.instance.client.auth.signUp(
-          password: passwordController.text,
-          email: emailController.text,
+        await GetIt.I<SupabaseIntegration>().signup(
+          emailController.text,
+          passwordController.text,
         );
 
         emailController.clear();

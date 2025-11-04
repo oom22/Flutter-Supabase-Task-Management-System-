@@ -5,6 +5,8 @@ import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/home/home_screen.dart';
 
 class LoginInScreen extends StatelessWidget {
+  const LoginInScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(

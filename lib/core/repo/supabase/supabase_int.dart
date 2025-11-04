@@ -13,7 +13,9 @@ class SupabaseIntegration {
     return {};
   }
 
-  signup() {}
+  signup(String email, String password) {
+    _supabase.auth.signUp(email: email, password: password);
+  }
 
   logout() {}
 

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_project/core/root/init_root.dart';
+import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 
-void main() {
+void main() async {
+  await setup();
   runApp(const MainApp());
 }
 
@@ -9,12 +12,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
-      ),
-    );
+    return const MaterialApp(home: SignUpScreen());
   }
 }

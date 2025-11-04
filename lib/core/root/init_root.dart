@@ -4,11 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
 
 Future<void> setup() async {
-  dotenv.load(fileName: ".env");
-  Supabase.initialize(
-    url: dotenv.env['url'].toString(),
-    anonKey: dotenv.env['key'].toString(),
+  await dotenv.load(fileName: ".env");
+  await Supabase.initialize(
+    url: dotenv.env['urlSupa'].toString(),
+    anonKey: dotenv.env['keySupa'].toString(),
   );
+  print(dotenv.env);
 
   GetIt.I.registerSingleton(
     SupabaseIntegration(supabase: Supabase.instance.client),
