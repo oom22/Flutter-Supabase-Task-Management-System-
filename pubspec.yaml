@@ -1,0 +1,23 @@
+name: task_manager_project
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  dart_mappable: ^4.6.1
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.10.1
+  dart_mappable_builder: ^4.6.1
+
+flutter:
+  uses-material-design: true
