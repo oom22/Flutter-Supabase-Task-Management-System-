@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
+import 'package:task_manager_project/features/employee/screens/task_detail_screen.dart';
 
 class ProgressTaskItem extends StatelessWidget {
   final String title;
   final String date;
   final Color statusIndicatorColor;
   final String priorityText;
+  final String taskId;
 
   const ProgressTaskItem({
     required this.title,
@@ -13,6 +15,7 @@ class ProgressTaskItem extends StatelessWidget {
     required this.statusIndicatorColor,
     required this.priorityText,
     super.key,
+    required this.taskId,
   });
 
   @override
@@ -21,11 +24,11 @@ class ProgressTaskItem extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => TaskDetailScreen(taskId: taskId),
-        //   ),
-        // );
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => TaskDetailScreen(taskId: taskId),
+          ),
+        );
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 15),

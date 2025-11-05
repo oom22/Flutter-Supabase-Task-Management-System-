@@ -13,12 +13,14 @@ class EmployeeDashboardScreen extends StatelessWidget {
         'dueDate': 'mondy',
         'statusColor': Colors.red,
         'taskPriority': 'urgent',
+        'taskId': 'TID-001',
       },
       {
         'title': 'Deploy V1.1',
         'dueDate': 'Today',
         'statusColor': Colors.red,
         'taskPriority': 'high',
+        'taskId': 'TID-002',
       },
     ],
     'In-progress': [
@@ -27,6 +29,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
         'dueDate': '12 des',
         'statusColor': Colors.orange,
         'taskPriority': 'medium',
+        'taskId': 'TID-003',
       },
     ],
     'Completed': [
@@ -35,6 +38,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
         'dueDate': '18 oct',
         'statusColor': Colors.green,
         'taskPriority': 'low',
+        'taskId': 'TID-004',
       },
     ],
   };
@@ -128,6 +132,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
                                           statusIndicatorColor:
                                               task['statusColor']!,
                                           priorityText: task['taskPriority'],
+                                          taskId: task['taskId']!,
                                         );
                                       },
                                     ),
