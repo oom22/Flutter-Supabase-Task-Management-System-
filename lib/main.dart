@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:task_manager_project/core/root/init_root.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 
-void main() async {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await setup();
+
   runApp(const MainApp());
 }
 

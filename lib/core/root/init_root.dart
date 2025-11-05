@@ -5,11 +5,11 @@ import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
 
 Future<void> setup() async {
   await dotenv.load(fileName: ".env");
+
   await Supabase.initialize(
     url: dotenv.env['urlSupa'].toString(),
     anonKey: dotenv.env['keySupa'].toString(),
   );
-  print(dotenv.env);
 
   GetIt.I.registerSingleton(
     SupabaseIntegration(supabase: Supabase.instance.client),
