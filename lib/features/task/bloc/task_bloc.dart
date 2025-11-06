@@ -11,7 +11,6 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<CreateTaskEvent>((event, emit) async {
       try {
         await Supabase.instance.client.from('tasks').insert({
-          'id': '926a22d6-cbaf-462c-bf43-a0021b4bce59',
           'title': event.task.title,
           'description': event.task.description,
           'priority': event.task.priority,

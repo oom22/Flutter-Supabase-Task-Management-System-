@@ -13,8 +13,14 @@ class SupabaseIntegration {
     return {};
   }
 
-  signup(String email, String password) {
-    _supabase.auth.signUp(email: email, password: password);
+  signup(String email, String password, String fullName) async {
+    await _supabase.auth.signUp(
+      email: email,
+      password: password,
+      data: {
+        'full_name': fullName,
+      },
+    );
   }
 
   logout() {}

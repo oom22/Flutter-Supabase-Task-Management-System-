@@ -13,6 +13,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   TextEditingController passwordController = TextEditingController();
 
+  TextEditingController fullNameController = TextEditingController();
+
   AuthBloc() : super(AuthInitial()) {
     on<AuthEvent>((event, emit) {});
 
@@ -23,10 +25,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await GetIt.I<SupabaseIntegration>().signup(
           emailController.text,
           passwordController.text,
+          fullNameController.text,
         );
 
         emailController.clear();
         passwordController.clear();
+        fullNameController.clear();
         emit(SucsessSignUp());
       } catch (e) {
         emit(AuthError(e.toString()));
