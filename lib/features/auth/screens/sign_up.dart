@@ -66,6 +66,30 @@ class SignUpScreen extends StatelessWidget {
                               builder: (context, state) {
                                 final bloc = context.read<AuthBloc>();
                                 return TextFormField(
+                                  controller: bloc.fullNameController,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: InputDecoration(
+                                    labelText: 'الاسم الكامل',
+                                    prefixIcon: Icon(Icons.person_outline),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'الرجاء إدخال الاسم الكامل';
+                                    }
+                                    return null;
+                                  },
+                                );
+                              },
+                            ),
+                            SizedBox(height: 16),
+
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, state) {
+                                final bloc = context.read<AuthBloc>();
+                                return TextFormField(
                                   controller: bloc.emailController,
                                   keyboardType: TextInputType.emailAddress,
                                   decoration: InputDecoration(

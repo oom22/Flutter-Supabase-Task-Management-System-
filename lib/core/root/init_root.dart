@@ -10,7 +10,7 @@ Future<void> setup() async {
     url: dotenv.env['urlSupa'].toString(),
     anonKey: dotenv.env['keySupa'].toString(),
   );
-
+  print(await dotenv.env['urlSupa']);
   GetIt.I.registerSingleton(
     SupabaseIntegration(supabase: Supabase.instance.client),
   );
