@@ -15,8 +15,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   TextEditingController fullNameController = TextEditingController();
 
-  AuthBloc() : super(AuthInitial()) {
-    on<AuthEvent>((event, emit) {});
+  bool isManager = false;
+
+  AuthBloc() : super(const AuthInitial()) {
+    on<ToggleRole>((event, emit) {
+      isManager = event.isManager;
+      emit(const AuthInitial());
+    });
 
     on<trySignUp>((event, emit) async {
       try {
@@ -26,11 +31,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           emailController.text,
           passwordController.text,
           fullNameController.text,
+          isManager ? 'manager' : 'employee',
         );
 
         emailController.clear();
         passwordController.clear();
         fullNameController.clear();
+        isManager = false;
         emit(SucsessSignUp());
       } catch (e) {
         emit(AuthError(e.toString()));
