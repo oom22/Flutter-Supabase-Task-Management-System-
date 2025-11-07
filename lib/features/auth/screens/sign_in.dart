@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/home/home_screen.dart';
+import 'package:task_manager_project/features/task/screens/create_edit_task.dart';
 
 class LoginInScreen extends StatelessWidget {
   const LoginInScreen({super.key});
@@ -21,7 +22,7 @@ class LoginInScreen extends StatelessWidget {
                 if (state is SucsessSignin) {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => HomeScreen()),
+                    MaterialPageRoute(builder: (context) => CreateEditTask()),
                   );
                 } else if (state is AuthError) {
                   ScaffoldMessenger.of(context).showSnackBar(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_project/core/root/init_root.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
+import 'package:task_manager_project/features/home/home_screen.dart';
 import 'package:task_manager_project/features/task/screens/create_edit_task.dart';
 
 Future<void> main() async {
@@ -18,7 +19,7 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: Scaffold(body: CreateEditTask()));
+    return MaterialApp(home: Scaffold(body: SignUpScreen()));
   }
 }
 

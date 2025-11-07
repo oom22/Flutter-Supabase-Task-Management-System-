@@ -14,15 +14,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           'title': event.task.title,
           'description': event.task.description,
           'priority': event.task.priority,
-          'due_date': DateTime.now().toString(),
-          'created_by': "926a22d6-cbaf-462c-bf43-a0021b4bce59",
-          'assigned_to': "926a22d6-cbaf-462c-bf43-a0021b4bce59",
-          'created_at': DateTime.now().toString(),
+          'due_date': event.task.dueDate.toIso8601String(),
+          'created_by': Supabase.instance.client.auth.currentUser!.id,
+          'assigned_to': event.task.assignedTo,
           'updated_at': null,
           'completed_at': null,
         });
-        print('a');
       } catch (e) {
+        print('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+        print('ido');
         print(e);
       }
     });
