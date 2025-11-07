@@ -1,11 +1,14 @@
-import 'dart:ui';
+import 'package:flutter/material.dart';
 
 class AppColor {
-  static const Color primary = Color(0x1A2D6A4F);
-  static const Color primary_500 = Color(0xFF1a3e2e);
-  static const Color primary_400 = Color(0xFF2d6a4f);
-  static const Color primary_300 = Color(0xFF429c75);
-  static const Color primary_200 = Color(0xFF429c75);
-  static const Color primary_100 = Color(0xFF68bf98);
-  static const Color chipColor = Color(0x1A2D6A4F);
+  static const Color primary1 = Color(0xFFF2F5FF);
+
+  static const Color primary2 = Color(0xFF2E3A59);
+
+  static const Color primary3 = Color(0xFFFFFFFF);
+
+  static const Color primary4 = Color(0xFFE5EAFC);
+
+  static const Color primary5 = Color(0xFF673AB7);
+  static const Color primary6 = Color(0xFF888FA5);
 }

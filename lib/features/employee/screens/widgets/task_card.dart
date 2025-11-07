@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
+import 'package:task_manager_project/core/theme/app_color.dart';
 import 'package:task_manager_project/features/employee/screens/task_detail_screen.dart';
 
 class ProgressTaskItem extends StatelessWidget {
@@ -8,6 +8,7 @@ class ProgressTaskItem extends StatelessWidget {
   final Color statusIndicatorColor;
   final String priorityText;
   final String taskId;
+  final VoidCallback? onCommentTap;
 
   const ProgressTaskItem({
     required this.title,
@@ -16,47 +17,51 @@ class ProgressTaskItem extends StatelessWidget {
     required this.priorityText,
     super.key,
     required this.taskId,
+    this.onCommentTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary = EmployeeDashboardScreen.primaryColor;
-
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => TaskDetailScreen(taskId: taskId),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: AppColor.primary3,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: AppColor.primary5,
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: const Offset(0, 3),
           ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 15),
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
+        ],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => TaskDetailScreen(taskId: taskId),
+                ),
+              );
+            },
 
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          boxShadow: [
-            BoxShadow(
-              color: primary,
-              spreadRadius: 1,
-              blurRadius: 5,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Row(
+            child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: primary.withOpacity(0.1),
+                    color: AppColor.primary5.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.calendar_month, color: primary, size: 32),
+                  child: Icon(
+                    Icons.calendar_month,
+                    color: AppColor.primary5,
+                    size: 32,
+                  ),
                 ),
                 const SizedBox(width: 15),
 
@@ -69,8 +74,10 @@ class ProgressTaskItem extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1F1F1F),
+                          color: AppColor.primary2,
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 6),
                       Row(
@@ -79,11 +86,12 @@ class ProgressTaskItem extends StatelessWidget {
                             date,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[600],
+                              color: AppColor.primary6,
                             ),
                           ),
 
                           const Spacer(),
+
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -113,8 +121,24 @@ class ProgressTaskItem extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+
+          Positioned(
+            top: -8,
+            right: -10,
+            child: GestureDetector(
+              onTap: onCommentTap,
+              child: Padding(
+                padding: const EdgeInsets.all(5.0),
+                child: Icon(
+                  Icons.comment_outlined,
+                  color: AppColor.primary5,
+                  size: 24,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
