@@ -10,7 +10,7 @@ class TaskDetailScreen extends StatelessWidget {
         'Implement RESTful API endpoints for secure payment processing (Stripe/PayPal). Ensure proper error handling and logging for transactions.',
     'dueDate': '2025-11-20',
     'priority': 'High',
-    'status': 'In-progress',
+    'status': 'Completed',
     'assignedBy': 'Project Manager (Alice Smith)',
     'priorityColor': Colors.red,
   };
@@ -21,6 +21,10 @@ class TaskDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusInfo = _getNextStatusAndText(taskDetails['status']!);
+    final nextStatus = statusInfo['nextStatus']!;
+    final buttonText = statusInfo['buttonText']!;
+    final bool isActionable = nextStatus.isNotEmpty;
     final Color priorityColor = taskDetails['priorityColor'];
 
     return Scaffold(
@@ -196,32 +200,102 @@ class TaskDetailScreen extends StatelessWidget {
         ),
       ),
 
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 50.0),
-        child: ElevatedButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Task marked as Completed!')),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColor.primary5,
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: 5,
-          ),
-          child: const Text(
-            'Mark as Completed',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColor.primary3,
-            ),
-          ),
-        ),
-      ),
+      bottomNavigationBar: isActionable
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 50.0),
+              child: ElevatedButton(
+                onPressed: () {
+                  _showConfirmationDialog(context, nextStatus, buttonText);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColor.primary5,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 5,
+                ),
+                child: Text(
+                  buttonText,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.primary3,
+                  ),
+                ),
+              ),
+            )
+          : null,
     );
   }
+}
+
+void _showConfirmationDialog(
+  BuildContext context,
+  String nextStatus,
+  String buttonText,
+) {
+  if (nextStatus.isEmpty) return;
+
+  showDialog(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        title: const Text(
+          'Confirm the status change',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColor.primary2,
+          ),
+        ),
+        content: Text(
+          'Are you sure you want to change the task status to "$nextStatus"؟',
+          style: TextStyle(color: AppColor.primary2.withOpacity(0.8)),
+        ),
+        actions: [
+          TextButton(
+            child: const Text(
+              'cansel',
+              style: TextStyle(color: AppColor.primary2),
+            ),
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary5),
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'The Task status was successfully updated to: $nextStatus',
+                  ),
+                  backgroundColor: AppColor.primary5,
+                ),
+              );
+
+              Navigator.of(context).pop();
+            },
+            child: Text(
+              'Confirm $buttonText',
+              style: const TextStyle(color: AppColor.primary3),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Map<String, String> _getNextStatusAndText(String currentStatus) {
+  if (currentStatus == 'Pending') {
+    return {'nextStatus': 'In-progress', 'buttonText': 'Mark as In-progress'};
+  } else if (currentStatus == 'In-progress') {
+    return {'nextStatus': 'Completed', 'buttonText': 'Mark as Completed'};
+  } else if (currentStatus == 'Completed') {
+    return {'nextStatus': '', 'buttonText': 'Task is Completed'};
+  }
+  return {'nextStatus': '', 'buttonText': 'No Action Available'};
 }
