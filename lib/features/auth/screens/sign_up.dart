@@ -20,7 +20,7 @@ class SignUpScreen extends StatelessWidget {
                 if (state is SucsessSignUp) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('تم إنشاء الحساب بنجاح!'),
+                      content: Text('Account created successfully!'),
                       backgroundColor: Colors.green,
                     ),
                   );
@@ -31,7 +31,7 @@ class SignUpScreen extends StatelessWidget {
                 } else if (state is AuthError) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('خطأ: ${state.message}'),
+                      content: Text('Error: ${state.message}'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -54,7 +54,7 @@ class SignUpScreen extends StatelessWidget {
                             SizedBox(height: 20),
 
                             Text(
-                              'إنشاء حساب جديد',
+                              'Create a New Account',
                               style: TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
@@ -69,7 +69,7 @@ class SignUpScreen extends StatelessWidget {
                                   controller: bloc.fullNameController,
                                   textCapitalization: TextCapitalization.words,
                                   decoration: InputDecoration(
-                                    labelText: 'الاسم الكامل',
+                                    labelText: 'Full Name',
                                     prefixIcon: Icon(Icons.person_outline),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -77,7 +77,7 @@ class SignUpScreen extends StatelessWidget {
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      return 'الرجاء إدخال الاسم الكامل';
+                                      return 'Please enter your full name';
                                     }
                                     return null;
                                   },
@@ -93,7 +93,7 @@ class SignUpScreen extends StatelessWidget {
                                   controller: bloc.emailController,
                                   keyboardType: TextInputType.emailAddress,
                                   decoration: InputDecoration(
-                                    labelText: 'البريد الإلكتروني',
+                                    labelText: 'Email Address',
                                     prefixIcon: Icon(Icons.email_outlined),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -101,10 +101,10 @@ class SignUpScreen extends StatelessWidget {
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      return 'الرجاء إدخال البريد الإلكتروني';
+                                      return 'Please enter your email';
                                     }
                                     if (!value.contains('@')) {
-                                      return 'البريد الإلكتروني غير صحيح';
+                                      return 'Please enter a valid email';
                                     }
                                     return null;
                                   },
@@ -120,7 +120,7 @@ class SignUpScreen extends StatelessWidget {
                                   controller: bloc.passwordController,
                                   obscureText: true,
                                   decoration: InputDecoration(
-                                    labelText: 'كلمة المرور',
+                                    labelText: 'Password',
                                     prefixIcon: Icon(Icons.lock_outlined),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -128,10 +128,10 @@ class SignUpScreen extends StatelessWidget {
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      return 'الرجاء إدخال كلمة المرور';
+                                      return 'Please enter your password';
                                     }
                                     if (value.length < 6) {
-                                      return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                                      return 'Password must be at least 6 characters';
                                     }
                                     return null;
                                   },
@@ -142,16 +142,34 @@ class SignUpScreen extends StatelessWidget {
 
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
+                                final bloc = context.read<AuthBloc>();
+                                return Column(
+                                  children: [
+                                    CheckboxListTile(
+                                      value: bloc.isManager,
+                                      onChanged: (value) {
+                                        bloc.add(ToggleRole(value ?? false));
+                                      },
+                                      title: Text('Register as Manager'),
+                                    ),
+                                    SizedBox(height: 16),
+                                  ],
+                                );
+                              },
+                            ),
+
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, state) {
                                 return SizedBox(
                                   width: double.infinity,
                                   child: ElevatedButton(
                                     onPressed:
                                         state is AuthInitial ||
-                                            state is AuthError
-                                        ? () {
-                                            bloc.add(trySignUp());
-                                          }
-                                        : null,
+                                                state is AuthError
+                                            ? () {
+                                                bloc.add(trySignUp());
+                                              }
+                                            : null,
                                     style: ElevatedButton.styleFrom(
                                       padding: EdgeInsets.symmetric(
                                         vertical: 16,
@@ -169,7 +187,7 @@ class SignUpScreen extends StatelessWidget {
                                             ),
                                           )
                                         : Text(
-                                            'إنشاء حساب',
+                                            'Create Account',
                                             style: TextStyle(
                                               fontSize: 18,
                                               color: Colors.black,
@@ -184,7 +202,7 @@ class SignUpScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text('لديك حساب بالفعل؟ '),
+                                Text('Already have an account? '),
                                 TextButton(
                                   onPressed: () {
                                     Navigator.push(
@@ -195,7 +213,7 @@ class SignUpScreen extends StatelessWidget {
                                     );
                                   },
                                   child: Text(
-                                    'تسجيل الدخول',
+                                    'Sign in',
                                     style: TextStyle(color: Colors.green[800]),
                                   ),
                                 ),

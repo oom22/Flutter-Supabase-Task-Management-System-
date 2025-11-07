@@ -27,7 +27,7 @@ class LoginInScreen extends StatelessWidget {
                 } else if (state is AuthError) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('خطأ: ${state.message}'),
+                      content: Text('Error: ${state.message}'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -49,7 +49,7 @@ class LoginInScreen extends StatelessWidget {
                           SizedBox(height: 20),
 
                           Text(
-                            'تسجيل الدخول',
+                            'Sign In',
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -64,7 +64,7 @@ class LoginInScreen extends StatelessWidget {
                                 controller: bloc.emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 decoration: InputDecoration(
-                                  labelText: 'البريد الإلكتروني',
+                                  labelText: 'Email Address',
                                   prefixIcon: Icon(Icons.email_outlined),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -72,10 +72,10 @@ class LoginInScreen extends StatelessWidget {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'الرجاء إدخال البريد الإلكتروني';
+                                    return 'Please enter your email';
                                   }
                                   if (!value.contains('@')) {
-                                    return 'البريد الإلكتروني غير صحيح';
+                                    return 'Please enter a valid email';
                                   }
                                   return null;
                                 },
@@ -91,7 +91,7 @@ class LoginInScreen extends StatelessWidget {
                                 controller: bloc.passwordController,
                                 obscureText: true,
                                 decoration: InputDecoration(
-                                  labelText: 'كلمة المرور',
+                                  labelText: 'Password',
                                   prefixIcon: Icon(Icons.lock_outlined),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -99,7 +99,7 @@ class LoginInScreen extends StatelessWidget {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'الرجاء إدخال كلمة المرور';
+                                    return 'Please enter your password';
                                   }
                                   return null;
                                 },
@@ -113,12 +113,9 @@ class LoginInScreen extends StatelessWidget {
                               return SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed:
-                                      state is AuthInitial || state is AuthError
-                                      ? () {
-                                          bloc.add(trySignIn());
-                                        }
-                                      : null,
+                                  onPressed: () {
+                                    bloc.add(trySignIn());
+                                  },
                                   style: ElevatedButton.styleFrom(
                                     padding: EdgeInsets.symmetric(vertical: 16),
                                     shape: RoundedRectangleBorder(
@@ -134,7 +131,7 @@ class LoginInScreen extends StatelessWidget {
                                           ),
                                         )
                                       : Text(
-                                          'تسجيل الدخول',
+                                          'Sign In',
                                           style: TextStyle(
                                             fontSize: 18,
                                             color: Colors.black,
@@ -149,7 +146,7 @@ class LoginInScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('ليس لديك حساب؟ '),
+                              Text('Don\'t have an account? '),
                               TextButton(
                                 onPressed: () {
                                   Navigator.push(
@@ -160,7 +157,7 @@ class LoginInScreen extends StatelessWidget {
                                   );
                                 },
                                 child: Text(
-                                  'إنشاء حساب',
+                                  'Create account',
                                   style: TextStyle(color: Colors.green[800]),
                                 ),
                               ),
