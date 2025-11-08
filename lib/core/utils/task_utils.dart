@@ -45,5 +45,15 @@ class TaskUtils {
       return DateFormat('MMM dd, yyyy').format(date);
     }
   }
+
+  static bool isOverdue(DateTime? dueDate, String? status) {
+    if (dueDate == null || status == 'completed' || status == 'cancelled') {
+      return false;
+    }
+    final now = DateTime.now();
+    final dueDateOnly = DateTime(dueDate.year, dueDate.month, dueDate.day);
+    final nowOnly = DateTime(now.year, now.month, now.day);
+    return dueDateOnly.isBefore(nowOnly);
+  }
 }
 

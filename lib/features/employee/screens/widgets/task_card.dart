@@ -21,16 +21,18 @@ class ProgressTaskItem extends StatelessWidget {
     final priorityColor = TaskUtils.getPriorityColor(task.priority);
     final formattedDate = TaskUtils.formatDate(task.dueDate);
     final priorityText = task.priority ?? 'medium';
+    final isOverdue = TaskUtils.isOverdue(task.dueDate, task.status);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColor.primary3,
+        color: isOverdue ? Colors.red.withOpacity(0.1) : AppColor.primary3,
         borderRadius: BorderRadius.circular(15),
+        border: isOverdue ? Border.all(color: Colors.red, width: 2) : null,
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary5,
+            color: isOverdue ? Colors.red.withOpacity(0.3) : AppColor.primary5,
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -88,12 +90,25 @@ class ProgressTaskItem extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          Text(
-                            formattedDate,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColor.primary6,
-                            ),
+                          Row(
+                            children: [
+                              if (isOverdue) ...[
+                                const Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: Colors.red,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                              Text(
+                                formattedDate,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: isOverdue ? Colors.red : AppColor.primary6,
+                                  fontWeight: isOverdue ? FontWeight.bold : FontWeight.normal,
+                                ),
+                              ),
+                            ],
                           ),
 
                           const Spacer(),
@@ -122,6 +137,30 @@ class ProgressTaskItem extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (isOverdue) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.error_outline, color: Colors.red, size: 16),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Overdue',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
