@@ -63,6 +63,20 @@ class SupabaseIntegration {
     }
   }
 
+  Future<Map<String, dynamic>?> fetchUpdatedTasks() async {
+    try {
+      final response = await _supabase
+          .from('tasks')
+          .select()
+          .neq('update_date', 'NULL')
+          .maybeSingle();
+      return response;
+    } catch (e) {
+      return null;
+    }
+  }
+
+
   Future<Profile?> getProfileById(String userId) async {
     try {
       final response = await _supabase

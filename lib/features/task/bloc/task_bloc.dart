@@ -10,8 +10,6 @@ part 'task_state.dart';
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final SupabaseIntegration supabaseIntegration = GetIt.I<SupabaseIntegration>();
-  final TextEditingController titleController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
 
   Map<String, List<Tasks>> groupTasksByStatus(List<Tasks> tasks) {
     final grouped = <String, List<Tasks>>{

@@ -43,10 +43,7 @@ class CreateEditTask extends StatelessWidget {
   }
 
   void submitTask(BuildContext context, TaskBloc bloc, CreateTaskFormState formState) {
-    final title = bloc.titleController.text.trim();
-    final description = bloc.descriptionController.text.trim();
-    
-    if (title.isEmpty) {
+    if (formState.title.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter task title'),
@@ -88,22 +85,22 @@ class CreateEditTask extends StatelessWidget {
       return;
             }
 
-    bloc.add(
-      CreateTaskEvent(
-        task: Tasks(
-          id: taskid,
-          title: title,
-          description: description,
+            bloc.add(
+              CreateTaskEvent(
+                task: Tasks(
+                  id: taskid,
+          title: formState.title.trim(),
+          description: formState.description.trim(),
           status: 'pending',
           priority: formState.priority,
           dueDate: formState.dueDate!,
           createdBy: currentUserId,
           assignedTo: formState.employeeId!,
-          createdAt: null,
-          updatedAt: null,
-          completedAt: null,
-        ),
-      ),
+                  createdAt: null,
+                  updatedAt: null,
+                  completedAt: null,
+                ),
+              ),
     );
   }
 
@@ -207,9 +204,6 @@ class CreateEditTask extends StatelessWidget {
                     dueDate = due is DateTime ? due : DateTime.tryParse(due.toString());
                   }
 
-                  bloc.titleController.text = title;
-                  bloc.descriptionController.text = description;
-
                   bloc.add(UpdateCreateTaskFormEvent(
                     title: title,
                     description: description,
@@ -254,7 +248,8 @@ class CreateEditTask extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               TextFormField(
-                                controller: bloc.titleController,
+                                key: const ValueKey('title_field'),
+                                initialValue: currentFormState.title,
                                 decoration: InputDecoration(
                                   labelText: 'Title',
                                   prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
@@ -264,13 +259,17 @@ class CreateEditTask extends StatelessWidget {
                                   filled: true,
                                   fillColor: AppColor.primary3,
                                 ),
+                                onEditingComplete: () {
+                                  FocusScope.of(context).unfocus();
+                                },
                                 onChanged: (value) {
                                   bloc.add(UpdateCreateTaskFormEvent(title: value));
                                 },
                               ),
                               const SizedBox(height: 20),
                               TextFormField(
-                                controller: bloc.descriptionController,
+                                key: const ValueKey('description_field'),
+                                initialValue: currentFormState.description,
                                 maxLines: 4,
                                 decoration: InputDecoration(
                                   labelText: 'Description',
@@ -439,7 +438,8 @@ class CreateEditTask extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextFormField(
-                      controller: bloc.titleController,
+                      key: const ValueKey('title_field'),
+                      initialValue: formState.title,
                       decoration: InputDecoration(
                         labelText: 'Title',
                         prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
@@ -455,7 +455,8 @@ class CreateEditTask extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     TextFormField(
-                      controller: bloc.descriptionController,
+                      key: const ValueKey('description_field'),
+                      initialValue: formState.description,
                       maxLines: 4,
                       decoration: InputDecoration(
                         labelText: 'Description',
