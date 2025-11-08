@@ -1,312 +1,277 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
+import 'package:task_manager_project/core/theme/app_color.dart';
+import 'package:task_manager_project/core/utils/task_utils.dart';
+import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
+import 'package:task_manager_project/features/employee/screens/widgets/comment_bottom_sheet.dart';
+import 'package:task_manager_project/features/employee/screens/widgets/status_filters_bar.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/task_card.dart';
+import 'package:task_manager_project/features/task/bloc/task_bloc.dart';
 
 class EmployeeDashboardScreen extends StatelessWidget {
   const EmployeeDashboardScreen({super.key});
 
-  static const Color primaryColor = Color(0xFF673AB7);
-
-  final Map<String, List<Map<String, dynamic>>> taskDataByStatus = const {
-    'Pending': [
-      {
-        'title': 'Fix Auth Bug',
-        'dueDate': 'mondy',
-        'statusColor': Colors.red,
-        'taskPriority': 'urgent',
-        'taskId': 'TID-001',
-      },
-      {
-        'title': 'Deploy V1.1',
-        'dueDate': 'Today',
-        'statusColor': Colors.red,
-        'taskPriority': 'high',
-        'taskId': 'TID-002',
-      },
-    ],
-    'In-progress': [
-      {
-        'title': 'API Integration',
-        'dueDate': '12 des',
-        'statusColor': Colors.orange,
-        'taskPriority': 'medium',
-        'taskId': 'TID-003',
-      },
-    ],
-    'Completed': [
-      {
-        'title': 'Database Optimization',
-        'dueDate': '18 oct',
-        'statusColor': Colors.green,
-        'taskPriority': 'low',
-        'taskId': 'TID-004',
-      },
-    ],
-  };
-
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: taskDataByStatus.length,
-      child: Scaffold(
-        backgroundColor: Colors.white,
+    final authBloc = context.read<AuthBloc>();
 
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          onPressed: () {},
-                          icon: const Icon(Icons.menu),
+    return BlocProvider(
+      create: (context) => TaskBloc()..add(FetchEmployeeTasksEvent()),
+      child: Builder(
+        builder: (context) {
+          final taskBloc = context.read<TaskBloc>();
+
+          return FutureBuilder<String?>(
+            future: authBloc.supabaseIntegration.getCurrentUserFullName(),
+            builder: (context, snapshot) {
+              final fullName = snapshot.data ?? 'User';
+
+              return BlocListener<TaskBloc, TaskState>(
+                  listener: (context, state) {
+                    if (state is ErrorState) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error: ${state.msg}'),
+                          backgroundColor: Colors.red,
                         ),
-                        IconButton(
-                          onPressed: () {},
-                          icon: const Icon(Icons.person_outline),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Hello omar!',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F1F1F),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Have a nice day.',
-                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-                    ),
-                  ],
-                ),
-              ),
-              // فلاتر حالة المهام
-              _buildStatusFilters(primaryColor),
+                      );
+                    }
+                  },
+                  child: BlocBuilder<TaskBloc, TaskState>(
+                    builder: (context, state) {
+                      if (state is LoadingTaskState || state is AddingCommentState) {
+                        return Scaffold(
+                          body: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
 
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      //TabBarView
-                      SizedBox(
-                        height: 400,
-                        child: TabBarView(
-                          children: taskDataByStatus.keys.map((statusKey) {
-                            final tasks = taskDataByStatus[statusKey]!;
+                      if (state is ErrorState) {
+                        return Scaffold(
+                          body: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('Error: ${state.msg}'),
+                                const SizedBox(height: 20),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    taskBloc.add(FetchEmployeeTasksEvent());
+                                  },
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
 
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20.0,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
+                      List<Tasks> tasks = <Tasks>[];
+                      
+                      if (state is TasksLoadedState) {
+                        tasks = state.tasks;
+                      } else if (state is TaskInitial) {
+                        return Scaffold(
+                          body: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      } else if (state is SuccessState) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          taskBloc.add(FetchEmployeeTasksEvent());
+                        });
+                        return Scaffold(
+                          body: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      
+                      final tasksByStatus = taskBloc.groupTasksByStatus(tasks);
+
+                      if (tasks.isEmpty) {
+                        return Scaffold(
+                          backgroundColor: AppColor.primary1,
+                          body: SafeArea(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 20, top: 20, right: 20),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Hello $fullName!',
+                                        style: const TextStyle(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.task_alt,
+                                          size: 64,
+                                          color: AppColor.primary6,
+                                        ),
+                                        const SizedBox(height: 20),
+                                        const Text(
+                                          'No tasks assigned yet',
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColor.primary2,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 40),
+                                          child: Text(
+                                            'You don\'t have any tasks assigned to you.\nAsk your manager to assign tasks to you.',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary6,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 20),
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            taskBloc.add(FetchEmployeeTasksEvent());
+                                          },
+                                          child: const Text('Refresh'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
+                      return DefaultTabController(
+                        length: tasksByStatus.length,
+                        child: Scaffold(
+                          backgroundColor: AppColor.primary1,
+                          body: SafeArea(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 20, top: 20, right: 20),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: () {
+                                              taskBloc.add(FetchEmployeeTasksEvent());
+                                            },
+                                            icon: const Icon(Icons.refresh),
+                                            tooltip: 'Refresh tasks',
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Text(
+                                        'Hello $fullName!',
+                                        style: const TextStyle(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      const Text(
+                                        'Have a nice day.',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary6,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const StatusFiltersBar(),
+                                const Padding(
+                                  padding: EdgeInsets.all(20),
+                                  child: Text(
                                     'Progress',
                                     style: TextStyle(
                                       fontSize: 22,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF1F1F1F),
+                                      color: AppColor.primary2,
                                     ),
                                   ),
-                                  const SizedBox(height: 20),
+                                ),
+                                Expanded(
+                                  child: TabBarView(
+                                    children: tasksByStatus.keys.map((statusKey) {
+                                      final statusTasks = tasksByStatus[statusKey]!;
 
-                                  Expanded(
-                                    child: ListView.builder(
-                                      itemCount: tasks.length,
-                                      itemBuilder: (context, index) {
-                                        final task = tasks[index];
-                                        return ProgressTaskItem(
-                                          title: task['title']!,
-                                          date: task['dueDate']!,
-                                          statusIndicatorColor:
-                                              task['statusColor']!,
-                                          priorityText: task['taskPriority'],
-                                          taskId: task['taskId']!,
+                                      if (statusTasks.isEmpty) {
+                                        return Center(
+                                          child: Text(
+                                            'No $statusKey tasks',
+                                            style: const TextStyle(
+                                              color: AppColor.primary6,
+                                              fontSize: 16,
+                                            ),
+                                          ),
                                         );
-                                      },
-                                    ),
+                                      }
+
+                                      return ListView.builder(
+                                        itemCount: statusTasks.length,
+                                        itemBuilder: (context, index) {
+                                          final task = statusTasks[index];
+
+                                          return Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: ProgressTaskItem(
+                                              task: task,
+                                              onCommentTap: () {
+                                                CommentBottomSheet.show(
+                                                  context,
+                                                  task.id ?? '',
+                                                  task.title,
+                                                );
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    }).toList(),
                                   ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
+              );
+            },
+          );
+        },
       ),
     );
   }
-
-  //Filters Chip widget
-  Widget _buildStatusFilters(Color primaryColor) {
-    final List<String> statusLabels = ['Pending', 'In-progress', 'Completed'];
-
-    return Builder(
-      builder: (context) {
-        final TabController? tabController = DefaultTabController.of(context);
-
-        if (tabController == null) {
-          return const SizedBox.shrink();
-        }
-
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 15, 20, 10),
-          child: AnimatedBuilder(
-            animation: tabController,
-            builder: (context, child) {
-              return Row(
-                children: statusLabels.asMap().entries.map((entry) {
-                  int index = entry.key;
-                  String label = entry.value;
-                  bool isSelected = tabController.index == index;
-
-                  //Filter Chip Design
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: GestureDetector(
-                      onTap: () {
-                        tabController.animateTo(index);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected ? primaryColor : Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: isSelected
-                                ? primaryColor
-                                : primaryColor.withOpacity(0.5),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
-  // -------------------------------------------------------------------
-
-  //   Widget _buildBottomNavigationBar(Color primaryColor) {
-  //     return BottomNavigationBar(
-  //       type: BottomNavigationBarType.fixed,
-  //       selectedItemColor: primaryColor,
-  //       unselectedItemColor: Colors.grey,
-  //       showSelectedLabels: false,
-  //       showUnselectedLabels: false,
-  //       items: const [
-  //         BottomNavigationBarItem(
-  //           icon: Icon(Icons.home, size: 30),
-  //           label: 'Home',
-  //         ),
-  //         BottomNavigationBarItem(
-  //           icon: Icon(Icons.calendar_today_outlined),
-  //           label: 'Calendar',
-  //         ),
-  //       ],
-  //     );
-  //   }
-  // }
-
-  // class ProjectCard extends StatelessWidget {
-  //   final String title;
-  //   final String category;
-  //   final String date;
-  //   final List<Color> gradientColors;
-
-  //   const ProjectCard({
-  //     required this.title,
-  //     required this.category,
-  //     required this.date,
-  //     required this.gradientColors,
-  //     super.key,
-  //   });
-
-  //   @override
-  //   Widget build(BuildContext context) {
-  //     return Container(
-  //       width: 280,
-  //       margin: const EdgeInsets.only(right: 15),
-  //       padding: const EdgeInsets.all(20),
-  //       decoration: BoxDecoration(
-  //         borderRadius: BorderRadius.circular(20),
-  //         gradient: LinearGradient(
-  //           colors: gradientColors,
-  //           begin: Alignment.topLeft,
-  //           end: Alignment.bottomRight,
-  //         ),
-  //         boxShadow: [
-  //           BoxShadow(
-  //             color: gradientColors.last.withOpacity(0.4),
-  //             blurRadius: 10,
-  //             offset: const Offset(0, 5),
-  //           ),
-  //         ],
-  //       ),
-  //       child: Column(
-  //         crossAxisAlignment: CrossAxisAlignment.start,
-  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //         children: [
-  //           Row(
-  //             children: [
-  //               const Icon(Icons.psychology_alt, color: Colors.white, size: 24),
-  //               const SizedBox(width: 8),
-  //               Text(
-  //                 category,
-  //                 style: const TextStyle(color: Colors.white70, fontSize: 14),
-  //               ),
-  //             ],
-  //           ),
-  //           const Spacer(),
-  //           Text(
-  //             title,
-  //             style: const TextStyle(
-  //               color: Colors.white,
-  //               fontSize: 22,
-  //               fontWeight: FontWeight.bold,
-  //             ),
-  //           ),
-  //           const SizedBox(height: 5),
-  //           Text(
-  //             date,
-  //             style: const TextStyle(color: Colors.white70, fontSize: 14),
-  //           ),
-  //         ],
-  //       ),
-  //     );
-  //   }
-  // }
 }

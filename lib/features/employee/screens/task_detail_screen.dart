@@ -1,204 +1,352 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
+import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
+import 'package:task_manager_project/core/theme/app_color.dart';
+import 'package:task_manager_project/core/utils/task_utils.dart';
+import 'package:task_manager_project/features/employee/screens/widgets/comment_bottom_sheet.dart';
+import 'package:task_manager_project/features/employee/screens/widgets/comment_item.dart';
+import 'package:task_manager_project/features/task/bloc/task_bloc.dart';
 
 class TaskDetailScreen extends StatelessWidget {
   final String taskId;
+  final Tasks? task;
 
-  final Map<String, dynamic> taskDetails = const {
-    'title': 'API Integration for Payment Gateway',
-    'description':
-        'Implement RESTful API endpoints for secure payment processing (Stripe/PayPal). Ensure proper error handling and logging for transactions.',
-    'dueDate': '2025-11-20',
-    'priority': 'High',
-    'status': 'In-progress',
-    'assignedBy': 'Project Manager (Alice Smith)',
-    'priorityColor': Colors.red,
-  };
+  static const Color primaryColor = AppColor.primary2;
 
-  static const Color primaryColor = Color(0xFF673AB7);
+  const TaskDetailScreen({
+    required this.taskId,
+    this.task,
+    super.key,
+  });
 
-  const TaskDetailScreen({required this.taskId, super.key});
+  Map<String, String> getNextStatusAndText(String? currentStatus) {
+    switch (currentStatus) {
+      case 'pending':
+        return {'nextStatus': 'in_progress', 'buttonText': 'Mark as In-progress'};
+      case 'in_progress':
+        return {'nextStatus': 'completed', 'buttonText': 'Mark as Completed'};
+      case 'completed':
+        return {'nextStatus': '', 'buttonText': 'Task is Completed'};
+      default:
+        return {'nextStatus': '', 'buttonText': 'No Action Available'};
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
+    final supabaseIntegration = GetIt.I<SupabaseIntegration>();
 
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1F1F1F)),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(
-          'Task Details',
-          style: TextStyle(
-            color: Color(0xFF1F1F1F),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.more_vert, color: Color(0xFF1F1F1F)),
-            onPressed: () {},
-          ),
-        ],
-      ),
+    return BlocProvider(
+      create: (context) => TaskBloc(),
+      child: Builder(
+        builder: (context) {
+          final taskBloc = context.read<TaskBloc>();
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              taskDetails['title']!,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1F1F),
+          return Scaffold(
+            backgroundColor: AppColor.primary1,
+            appBar: AppBar(
+              backgroundColor: AppColor.primary1,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                onPressed: () => Navigator.of(context).pop(),
               ),
-            ),
-            const SizedBox(height: 15),
-
-            Row(
-              children: [
-                _buildChip(
-                  label: 'Status: ${taskDetails['status']}',
-                  color: primaryColor.withOpacity(0.1),
-                  textColor: primaryColor,
-                  borderColor: primaryColor.withOpacity(0.5),
+              title: const Text(
+                'Task Details',
+                style: TextStyle(
+                  color: AppColor.primary2,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(width: 10),
-                _buildChip(
-                  label: 'Priority: ${taskDetails['priority']}',
-                  color: taskDetails['priorityColor'].withOpacity(0.1),
-                  textColor: taskDetails['priorityColor'],
-                  borderColor: taskDetails['priorityColor'].withOpacity(0.5),
-                ),
-              ],
-            ),
-            const SizedBox(height: 25),
-
-            _buildInfoRow(
-              icon: Icons.person_outline,
-              label: 'Assigned By',
-              value: taskDetails['assignedBy'],
-            ),
-            const Divider(height: 30),
-            _buildInfoRow(
-              icon: Icons.calendar_today_outlined,
-              label: 'Due Date',
-              value: taskDetails['dueDate'],
-            ),
-            const Divider(height: 30),
-
-            const Text(
-              'Description:',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F1F1F),
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              taskDetails['description']!,
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.5,
-                color: Colors.grey[700],
-              ),
-            ),
+            body: FutureBuilder<Tasks>(
+              future: task != null
+                  ? Future.value(task!)
+                  : supabaseIntegration.fetchTaskById(taskId).then((data) => TasksMapper.fromMap(data!)),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError || !snapshot.hasData) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.error_outline, size: 64, color: AppColor.primary6),
+                        const SizedBox(height: 20),
+                        const Text('Error loading task', style: TextStyle(fontSize: 18, color: AppColor.primary2)),
+                      ],
+                    ),
+                  );
+                }
 
-            const SizedBox(height: 50),
-          ],
-        ),
-      ),
+                final task = snapshot.data!;
+                final statusInfo = getNextStatusAndText(task.status);
+                final nextStatus = statusInfo['nextStatus']!;
+                final buttonText = statusInfo['buttonText']!;
+                final isActionable = nextStatus.isNotEmpty;
+                final priorityColor = TaskUtils.getPriorityColor(task.priority);
 
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: ElevatedButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Task marked as Completed!')),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: primaryColor,
-            padding: const EdgeInsets.symmetric(vertical: 15),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+                return BlocListener<TaskBloc, TaskState>(
+                  listener: (context, state) {
+                    if (state is SuccessState) {
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Task status updated to: $nextStatus'),
+                          backgroundColor: AppColor.primary5,
+                        ),
+                      );
+                    } else if (state is ErrorState) {
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error: ${state.msg}'), backgroundColor: Colors.red),
+                      );
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                task.title,
+                                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColor.primary2),
+                              ),
+                              const SizedBox(height: 15),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(15),
+                                    decoration: BoxDecoration(
+                                      color: AppColor.primary3,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      'Status: ${task.status}',
+                                      style: const TextStyle(color: AppColor.primary2, fontWeight: FontWeight.w600, fontSize: 13),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: priorityColor.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: priorityColor.withOpacity(0.5), width: 1),
+                                    ),
+                                    child: Text(
+                                      'Priority: ${task.priority}',
+                                      style: TextStyle(color: priorityColor, fontWeight: FontWeight.w600, fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 25),
+                              FutureBuilder<String?>(
+                                future: supabaseIntegration.getProfileById(task.createdBy).then((profile) => profile?.fullName),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+                                    return Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(Icons.person_outline, color: primaryColor, size: 24),
+                                        const SizedBox(width: 15),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Assigned By',
+                                              style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  }
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Icon(Icons.person_outline, color: primaryColor, size: 24),
+                                      const SizedBox(width: 15),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Assigned By',
+                                            style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            snapshot.data!,
+                                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColor.primary2),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              const Divider(height: 30),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.calendar_today_outlined, color: primaryColor, size: 24),
+                                  const SizedBox(width: 15),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Due Date',
+                                        style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        TaskUtils.formatDate(task.dueDate),
+                                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColor.primary2),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: 30),
+                              const Text(
+                                'Description:',
+                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.primary2),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                task.description ?? 'No description',
+                                style: TextStyle(fontSize: 16, height: 1.5, color: AppColor.primary2.withOpacity(0.8)),
+                              ),
+                              const SizedBox(height: 30),
+                              const Divider(height: 30),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Comments',
+                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                  ),
+                                  ElevatedButton.icon(
+                                    onPressed: () => CommentBottomSheet.show(context, task.id ?? '', task.title),
+                                    icon: const Icon(Icons.add_comment, color: AppColor.primary3),
+                                    label: const Text('Add Comment', style: TextStyle(color: AppColor.primary3)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColor.primary5,
+                                      padding: const EdgeInsets.all(12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 15),
+                              FutureBuilder<List<Map<String, dynamic>>>(
+                                future: supabaseIntegration.fetchTaskComments(task.id ?? ''),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                    return const Padding(
+                                      padding: EdgeInsets.all(20.0),
+                                      child: Center(child: CircularProgressIndicator()),
+                                    );
+                                  }
+                                  if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                                    return Padding(
+                                      padding: const EdgeInsets.all(20.0),
+                                      child: Text(
+                                        'No comments yet.',
+                                        style: TextStyle(color: AppColor.primary2.withOpacity(0.6), fontSize: 14),
+                                      ),
+                                    );
+                                  }
+                                  return ListView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: snapshot.data!.length,
+                                    itemBuilder: (context, index) {
+                                      return CommentItem(commentData: snapshot.data![index]);
+                                    },
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 50),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (isActionable)
+                        BlocBuilder<TaskBloc, TaskState>(
+                          builder: (context, state) {
+                            final isLoading = state is LoadingTaskState;
+                            return Padding(
+                              padding: const EdgeInsets.all(20.0),
+                              child: ElevatedButton(
+                                onPressed: isLoading
+                                    ? null
+                                    : () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (dialogContext) => AlertDialog(
+                                            title: const Text(
+                                              'Confirm the status change',
+                                              style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                            ),
+                                            content: Text(
+                                              'Are you sure you want to change the task status to "$nextStatus"?',
+                                              style: TextStyle(color: AppColor.primary2.withOpacity(0.8)),
+                                            ),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () => Navigator.of(dialogContext).pop(),
+                                                child: const Text('Cancel', style: TextStyle(color: AppColor.primary2)),
+                                              ),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary5),
+                                                onPressed: () {
+                                                  Navigator.of(dialogContext).pop();
+                                                  taskBloc.add(UpdateTaskStatusEvent(taskId: task.id ?? '', status: nextStatus));
+                                                },
+                                                child: const Text('Confirm', style: TextStyle(color: AppColor.primary3)),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColor.primary5,
+                                  padding: const EdgeInsets.all(15),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  elevation: 5,
+                                ),
+                                child: isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColor.primary3),
+                                      )
+                                    : Text(buttonText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.primary3)),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
-            elevation: 5,
-          ),
-          child: const Text(
-            'Mark as Completed',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-        ),
+          );
+        },
       ),
-    );
-  }
-
-  Widget _buildChip({
-    required String label,
-    required Color color,
-    required Color textColor,
-    required Color borderColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: textColor,
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: primaryColor, size: 24),
-        const SizedBox(width: 15),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(fontSize: 14, color: Colors.grey[500]),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1F1F1F),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

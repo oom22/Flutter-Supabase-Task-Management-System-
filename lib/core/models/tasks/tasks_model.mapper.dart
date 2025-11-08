@@ -22,7 +22,7 @@ class TasksMapper extends ClassMapperBase<Tasks> {
   final String id = 'Tasks';
 
   static String? _$id(Tasks v) => v.id;
-  static const Field<Tasks, String> _f$id = Field('id', _$id);
+  static const Field<Tasks, String?> _f$id = Field('id', _$id);
   static String _$title(Tasks v) => v.title;
   static const Field<Tasks, String> _f$title = Field('title', _$title);
   static String? _$description(Tasks v) => v.description;
