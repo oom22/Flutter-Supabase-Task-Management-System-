@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_manager_project/core/theme/app_color.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/auth/screens/sign_in.dart';
 
@@ -16,6 +17,7 @@ class SignUpScreen extends StatelessWidget {
           final bloc = context.read<AuthBloc>();
 
           return Scaffold(
+            backgroundColor: AppColor.primary1,
             body: BlocListener<AuthBloc, AuthState>(
               listener: (context, state) {
                 if (state is SucsessSignUp) {
@@ -48,21 +50,15 @@ class SignUpScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.chat_bubble_outline,
-                              size: 80,
-                              color: Colors.green[600],
-                            ),
-                            SizedBox(height: 20),
-
                             Text(
                               'Create a New Account',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: Theme.of(context).textTheme.headlineLarge!
+                                  .copyWith(
+                                    fontSize: 28,
+                                    color: AppColor.primary2,
+                                  ),
                             ),
-                            SizedBox(height: 40),
+                            SizedBox(height: 50),
 
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
@@ -152,7 +148,12 @@ class SignUpScreen extends StatelessWidget {
                                       onChanged: (value) {
                                         bloc.add(ToggleRole(value ?? false));
                                       },
-                                      title: Text('Register as Manager'),
+                                      title: Text(
+                                        'Register as Manager',
+                                        style: TextStyle(
+                                          color: AppColor.primary2,
+                                        ),
+                                      ),
                                     ),
                                     SizedBox(height: 16),
                                   ],
@@ -177,6 +178,7 @@ class SignUpScreen extends StatelessWidget {
                                       padding: EdgeInsets.symmetric(
                                         vertical: 16,
                                       ),
+                                      backgroundColor: AppColor.primary5,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                       ),
@@ -193,7 +195,7 @@ class SignUpScreen extends StatelessWidget {
                                             'Create Account',
                                             style: TextStyle(
                                               fontSize: 18,
-                                              color: Colors.black,
+                                              color: AppColor.primary3,
                                             ),
                                           ),
                                   ),
@@ -205,7 +207,10 @@ class SignUpScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text('Already have an account? '),
+                                Text(
+                                  'Already have an account? ',
+                                  style: TextStyle(color: AppColor.primary2),
+                                ),
                                 TextButton(
                                   onPressed: () {
                                     Navigator.push(
@@ -217,7 +222,10 @@ class SignUpScreen extends StatelessWidget {
                                   },
                                   child: Text(
                                     'Sign in',
-                                    style: TextStyle(color: Colors.green[800]),
+                                    style: TextStyle(
+                                      color: AppColor.primary5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],

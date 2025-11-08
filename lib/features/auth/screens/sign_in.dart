@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_manager_project/core/theme/app_color.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
@@ -19,6 +20,7 @@ class LoginInScreen extends StatelessWidget {
           final bloc = context.read<AuthBloc>();
 
           return Scaffold(
+            backgroundColor: AppColor.primary1,
             body: BlocListener<AuthBloc, AuthState>(
               listener: (context, state) {
                 if (state is SucsessSignin) {
@@ -68,21 +70,15 @@ class LoginInScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.chat_bubble_outline,
-                              size: 80,
-                              color: Colors.green[600],
-                            ),
-                            SizedBox(height: 20),
-
                             Text(
                               'Sign In',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: Theme.of(context).textTheme.headlineLarge!
+                                  .copyWith(
+                                    fontSize: 28,
+                                    color: AppColor.primary2,
+                                  ),
                             ),
-                            SizedBox(height: 40),
+                            SizedBox(height: 50),
 
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
@@ -137,7 +133,7 @@ class LoginInScreen extends StatelessWidget {
                                 );
                               },
                             ),
-                            SizedBox(height: 32),
+                            SizedBox(height: 50),
 
                             BlocBuilder<AuthBloc, AuthState>(
                               builder: (context, state) {
@@ -172,7 +168,7 @@ class LoginInScreen extends StatelessWidget {
                                             'Sign In',
                                             style: TextStyle(
                                               fontSize: 18,
-                                              color: Colors.black,
+                                              color: AppColor.primary3,
                                             ),
                                           ),
                                   ),
@@ -184,7 +180,10 @@ class LoginInScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text('Don\'t have an account? '),
+                                Text(
+                                  'Don\'t have an account? ',
+                                  style: TextStyle(color: AppColor.primary2),
+                                ),
                                 TextButton(
                                   onPressed: () {
                                     Navigator.push(
@@ -196,7 +195,10 @@ class LoginInScreen extends StatelessWidget {
                                   },
                                   child: Text(
                                     'Create account',
-                                    style: TextStyle(color: Colors.green[800]),
+                                    style: TextStyle(
+                                      color: AppColor.primary5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],

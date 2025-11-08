@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_project/core/theme/app_color.dart';
 
-// ✅ تعريف الثيم المخصص كمتغير ثابت
 final ThemeData appTheme = ThemeData(
   fontFamily: 'Poppins',
 
   textTheme: const TextTheme(
     displayLarge: TextStyle(fontWeight: FontWeight.w600),
-    displayMedium: TextStyle(fontWeight: FontWeight.w600),
+    displaySmall: TextStyle(fontWeight: FontWeight.w400),
     headlineLarge: TextStyle(fontWeight: FontWeight.w600),
-    headlineMedium: TextStyle(fontWeight: FontWeight.w600),
-    headlineSmall: TextStyle(fontWeight: FontWeight.w600),
+    headlineSmall: TextStyle(fontWeight: FontWeight.w400),
 
-    titleLarge: TextStyle(fontWeight: FontWeight.w600),
     titleMedium: TextStyle(fontWeight: FontWeight.w600),
-    titleSmall: TextStyle(fontWeight: FontWeight.w600),
+    titleSmall: TextStyle(fontWeight: FontWeight.w400),
 
-    labelLarge: TextStyle(fontWeight: FontWeight.w600),
     labelMedium: TextStyle(fontWeight: FontWeight.w600),
-    labelSmall: TextStyle(fontWeight: FontWeight.w600),
+    labelSmall: TextStyle(fontWeight: FontWeight.w400),
   ),
 
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
+      backgroundColor: AppColor.primary5,
+
       textStyle: const TextStyle(
         fontWeight: FontWeight.w600,
         fontFamily: 'Poppins',
