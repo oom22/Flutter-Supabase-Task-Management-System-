@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
 import 'package:task_manager_project/core/utils/task_utils.dart';
+import 'package:task_manager_project/features/employee/screens/task_detail_screen.dart';
 import 'package:task_manager_project/features/task/screens/create_edit_task.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -54,15 +55,14 @@ class NotificationsScreen extends StatelessWidget {
                     subtitle: Text(
                       [
                         if (status.isNotEmpty) 'Status: $status',
-                        if (updatedAtText != null) 'Updated at: $updatedAtText',
+                        'Updated at: $updatedAtText',
                         if (name.isNotEmpty) 'Updated by: $name',
                       ].join(' • '),
                     ),
-                    onLongPress: () {
+                    onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) =>
-                              CreateEditTask(taskid: t['id']?.toString()),
+                          builder: (_) => TaskDetailScreen(taskId: t['id']),
                         ),
                       );
                     },

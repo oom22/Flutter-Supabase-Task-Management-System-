@@ -67,11 +67,10 @@ class SupabaseIntegration {
     if (currentId == null) return ([]);
     final rows = await _supabase
         .from('tasks')
-        .select(
-          'id, title, status, updated_at, created_by, assigned_to',
-        )
+        .select('id, title, status, updated_at, created_by, assigned_to')
         .eq('created_by', currentId)
         .not('updated_at', 'is', null)
+        .neq('status', 'cancelled')
         .order('updated_at', ascending: false);
 
     return rows;
