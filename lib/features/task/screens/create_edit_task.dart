@@ -83,12 +83,12 @@ class CreateEditTask extends StatelessWidget {
         ),
       );
       return;
-    }
+            }
 
-    bloc.add(
-      CreateTaskEvent(
-        task: Tasks(
-          id: taskid,
+            bloc.add(
+              CreateTaskEvent(
+                task: Tasks(
+                  id: taskid,
           title: title.trim(),
           description: description.trim(),
           status: 'pending',
@@ -96,11 +96,11 @@ class CreateEditTask extends StatelessWidget {
           dueDate: dueDate,
           createdBy: currentUserId,
           assignedTo: employeeId,
-          createdAt: null,
-          updatedAt: null,
-          completedAt: null,
-        ),
-      ),
+                  createdAt: null,
+                  updatedAt: null,
+                  completedAt: null,
+                ),
+              ),
     );
   }
 
@@ -251,17 +251,25 @@ class _EditTaskContent extends StatelessWidget {
 
         return BlocBuilder<TaskBloc, TaskState>(
           buildWhen: (previous, current) {
-            return current is LoadingTaskState || current is SuccessState || current is ErrorState;
+            if (current is CreateTaskFormState || current is LoadingTaskState || current is SuccessState || current is ErrorState) {
+              return true;
+            }
+            return false;
           },
           builder: (context, state) {
             final isLoading = state is LoadingTaskState;
-            final formState = state is CreateTaskFormState ? state : CreateTaskFormState(
-              title: title,
-              description: description,
-              priority: priority,
-              employeeId: employeeId,
-              dueDate: dueDate,
-            );
+            CreateTaskFormState formState;
+            if (state is CreateTaskFormState) {
+              formState = state;
+            } else {
+              formState = CreateTaskFormState(
+                title: title,
+                description: description,
+                priority: priority,
+                employeeId: employeeId,
+                dueDate: dueDate,
+              );
+            }
 
             return Scaffold(
               backgroundColor: AppColor.primary1,
@@ -346,10 +354,10 @@ class _EditTaskContent extends StatelessWidget {
                       onTap: () => pickDate(context, bloc),
                       child: AbsorbPointer(
                         child: TextFormField(
-                          key: ValueKey('date_${formState.dueDate}'),
+                          key: ValueKey('date_${formState.dueDate ?? dueDate}'),
                           controller: TextEditingController(
-                            text: formState.dueDate != null
-                                ? formState.dueDate!.toIso8601String().split('T').first
+                            text: (formState.dueDate ?? dueDate) != null
+                                ? (formState.dueDate ?? dueDate)!.toIso8601String().split('T').first
                                 : '',
                           ),
                           decoration: InputDecoration(
@@ -381,7 +389,7 @@ class _EditTaskContent extends StatelessWidget {
                         }
 
                         return DropdownButtonFormField<String>(
-                          value: formState.employeeId,
+                          value: formState.employeeId ?? employeeId,
                           decoration: InputDecoration(
                             labelText: 'Assign To',
                             prefixIcon: const Icon(Icons.person, color: AppColor.primary2),
@@ -417,9 +425,9 @@ class _EditTaskContent extends StatelessWidget {
                                   taskid,
                                   bloc.titleController.text,
                                   bloc.descriptionController.text,
-                                  formState.priority,
-                                  formState.employeeId,
-                                  formState.dueDate,
+                                  formState.priority.isNotEmpty ? formState.priority : priority,
+                                  formState.employeeId ?? employeeId ?? '',
+                                  formState.dueDate ?? dueDate,
                                 ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor.primary5,
@@ -620,9 +628,9 @@ class _CreateTaskContent extends StatelessWidget {
                           bloc.add(UpdateCreateTaskFormEvent(employeeId: value));
                         }
                       },
-                    );
-                  },
-                ),
+          );
+        },
+      ),
                 const SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
