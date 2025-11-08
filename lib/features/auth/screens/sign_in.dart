@@ -22,7 +22,10 @@ class LoginInScreen extends StatelessWidget {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => EmployeeDashboardScreen(),
+                      builder: (context) => BlocProvider.value(
+                        value: bloc,
+                        child: EmployeeDashboardScreen(),
+                      ),
                     ),
                   );
                 } else if (state is AuthError) {

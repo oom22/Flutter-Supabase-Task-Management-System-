@@ -7,9 +7,20 @@ class CreateTaskEvent extends TaskEvent {
   final Tasks task;
 
   CreateTaskEvent({required this.task});
-
 }
+
+class FetchEmployeeTasksEvent extends TaskEvent {}
 
 class DeleteTaskEvent extends TaskEvent {}
 
 class EditTaskEvent extends TaskEvent {}
+
+class AddCommentEvent extends TaskEvent {
+  final String taskId;
+  final String comment;
+
+  AddCommentEvent({
+    required this.taskId,
+    required this.comment,
+  });
+}

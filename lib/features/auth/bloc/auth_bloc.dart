@@ -9,6 +9,8 @@ part 'auth_event.dart';
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  final SupabaseIntegration supabaseIntegration = GetIt.I<SupabaseIntegration>();
+
   TextEditingController emailController = TextEditingController();
 
   TextEditingController passwordController = TextEditingController();
@@ -16,6 +18,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   TextEditingController fullNameController = TextEditingController();
 
   bool isManager = false;
+
+  String? get currentUserFullName => supabaseIntegration.getCurrentUserFullName();
 
   AuthBloc() : super( AuthInitial()) {
     on<ToggleRole>((event, emit) {

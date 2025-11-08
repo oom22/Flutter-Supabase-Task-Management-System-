@@ -29,4 +29,58 @@ class SupabaseIntegration {
   checkAuth({required String token}) {
     _supabase.auth.signInAnonymously();
   }
+
+  Future<List<Map<String, dynamic>>> fetchEmployeeTasks(String userId) async {
+    final response = await _supabase
+        .from('tasks')
+        .select()
+        .eq('assigned_to', userId)
+        .order('created_at');
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<void> createTask({
+    required String title,
+    required String? description,
+    required String? priority,
+    required String dueDate,
+    required String createdBy,
+    required String assignedTo,
+  }) async {
+    await _supabase.from('tasks').insert({
+      'title': title,
+      'description': description,
+      'priority': priority,
+      'due_date': dueDate,
+      'created_by': createdBy,
+      'assigned_to': assignedTo,
+      'updated_at': null,
+      'completed_at': null,
+    });
+  }
+
+  String? getCurrentUserId() {
+    return _supabase.auth.currentUser?.id;
+  }
+
+  String? getCurrentUserFullName() {
+    final user = _supabase.auth.currentUser;
+    return user?.userMetadata?['full_name'] as String?;
+  }
+
+  Future<void> addComment({
+    required String taskId,
+    required String comment,
+  }) async {
+    final currentUserId = getCurrentUserId();
+    if (currentUserId == null) {
+      throw Exception('User not authenticated');
+    }
+
+    await _supabase.from('task_comments').insert({
+      'task_id': taskId,
+      'user_id': currentUserId,
+      'comment': comment,
+    });
+  }
 }
