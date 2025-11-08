@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:meta/meta.dart';
 import 'package:task_manager_project/core/models/task_comment/task_comment_model.dart';
@@ -10,6 +11,8 @@ part 'task_state.dart';
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final SupabaseIntegration supabaseIntegration = GetIt.I<SupabaseIntegration>();
+  final TextEditingController titleController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
 
   Map<String, List<Tasks>> groupTasksByStatus(List<Tasks> tasks) {
     final grouped = <String, List<Tasks>>{

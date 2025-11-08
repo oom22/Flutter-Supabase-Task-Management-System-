@@ -42,8 +42,8 @@ class CreateEditTask extends StatelessWidget {
     }
   }
 
-  void submitTask(BuildContext context, TaskBloc bloc, CreateTaskFormState formState) {
-    if (formState.title.trim().isEmpty) {
+  void submitTask(BuildContext context, TaskBloc bloc, String? taskid, String title, String description, String priority, String? employeeId, DateTime? dueDate) {
+    if (title.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter task title'),
@@ -53,7 +53,7 @@ class CreateEditTask extends StatelessWidget {
       return;
     }
 
-    if (formState.employeeId == null || formState.employeeId!.isEmpty) {
+    if (employeeId == null || employeeId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please select an employee'),
@@ -63,12 +63,12 @@ class CreateEditTask extends StatelessWidget {
       return;
     }
 
-    if (formState.dueDate == null) {
+    if (dueDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please select a due date'),
           backgroundColor: Colors.red,
-            ),
+        ),
       );
       return;
     }
@@ -83,24 +83,24 @@ class CreateEditTask extends StatelessWidget {
         ),
       );
       return;
-            }
+    }
 
-            bloc.add(
-              CreateTaskEvent(
-                task: Tasks(
-                  id: taskid,
-          title: formState.title.trim(),
-          description: formState.description.trim(),
+    bloc.add(
+      CreateTaskEvent(
+        task: Tasks(
+          id: taskid,
+          title: title.trim(),
+          description: description.trim(),
           status: 'pending',
-          priority: formState.priority,
-          dueDate: formState.dueDate!,
+          priority: priority,
+          dueDate: dueDate,
           createdBy: currentUserId,
-          assignedTo: formState.employeeId!,
-                  createdAt: null,
-                  updatedAt: null,
-                  completedAt: null,
-                ),
-              ),
+          assignedTo: employeeId,
+          createdAt: null,
+          updatedAt: null,
+          completedAt: null,
+        ),
+      ),
     );
   }
 
@@ -117,7 +117,7 @@ class CreateEditTask extends StatelessWidget {
           if (state is SuccessState) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Task created successfully'),
+                content: Text('Task saved successfully'),
                 backgroundColor: Colors.green,
               ),
             );
@@ -131,288 +131,137 @@ class CreateEditTask extends StatelessWidget {
             );
           }
         },
-      child: BlocBuilder<TaskBloc, TaskState>(
-        builder: (context, state) {
-            final isLoading = state is LoadingTaskState;
-            final formState = state is CreateTaskFormState
-                ? state
-                : CreateTaskFormState();
-            final bloc = context.read<TaskBloc>();
+        child: taskid != null
+            ? _EditTaskContent(
+                taskid: taskid!,
+                loadTask: loadTask,
+                pickDate: pickDate,
+                submitTask: submitTask,
+                priorityOptions: priorityOptions,
+                employeesFuture: employeesFuture,
+              )
+            : _CreateTaskContent(
+                pickDate: pickDate,
+                submitTask: submitTask,
+                priorityOptions: priorityOptions,
+                employeesFuture: employeesFuture,
+              ),
+      ),
+    );
+  }
+}
 
-            if (taskid != null) {
-              return FutureBuilder<Map<String, dynamic>?>(
-                future: loadTask(taskid!),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Scaffold(
-                      backgroundColor: AppColor.primary1,
-                      appBar: AppBar(
-                        backgroundColor: AppColor.primary1,
-                        elevation: 0,
-                        leading: IconButton(
-                          icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        title: const Text(
-                          'Edit Task',
-                          style: TextStyle(
-                            color: AppColor.primary2,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      body: const Center(child: CircularProgressIndicator()),
-                    );
-                  }
+class _EditTaskContent extends StatelessWidget {
+  final String taskid;
+  final Future<Map<String, dynamic>?> Function(String) loadTask;
+  final Future<void> Function(BuildContext, TaskBloc) pickDate;
+  final void Function(BuildContext, TaskBloc, String?, String, String, String, String?, DateTime?) submitTask;
+  final List<String> priorityOptions;
+  final Future<List<Profile>> employeesFuture;
 
-                  if (snapshot.hasError || !snapshot.hasData) {
+  const _EditTaskContent({
+    required this.taskid,
+    required this.loadTask,
+    required this.pickDate,
+    required this.submitTask,
+    required this.priorityOptions,
+    required this.employeesFuture,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<TaskBloc>();
+
+    return FutureBuilder<Map<String, dynamic>?>(
+      future: loadTask(taskid),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-                      backgroundColor: AppColor.primary1,
-                      appBar: AppBar(
-                        backgroundColor: AppColor.primary1,
-                        elevation: 0,
-                        leading: IconButton(
-                          icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        title: const Text(
-                          'Edit Task',
-                          style: TextStyle(
-                            color: AppColor.primary2,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+            backgroundColor: AppColor.primary1,
+            appBar: AppBar(
+              backgroundColor: AppColor.primary1,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: const Text(
+                'Edit Task',
+                style: TextStyle(
+                  color: AppColor.primary2,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError || !snapshot.hasData) {
+          return Scaffold(
+            backgroundColor: AppColor.primary1,
+            appBar: AppBar(
+              backgroundColor: AppColor.primary1,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              title: const Text(
+                'Edit Task',
+                style: TextStyle(
+                  color: AppColor.primary2,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
             body: Center(
-                        child: Text(
-                          'Error loading task: ${snapshot.error}',
-                          style: const TextStyle(color: AppColor.primary6),
-                        ),
-                      ),
-                    );
-                  }
-
-                  final taskData = snapshot.data!;
-                  final title = taskData['title']?.toString() ?? '';
-                  final description = taskData['description']?.toString() ?? '';
-                  final priority = taskData['priority']?.toString() ?? 'medium';
-                  final employeeId = taskData['assigned_to']?.toString();
-                  
-                  DateTime? dueDate;
-                  final due = taskData['due_date'];
-                  if (due != null) {
-                    dueDate = due is DateTime ? due : DateTime.tryParse(due.toString());
-                  }
-
-                  if (bloc.state is! CreateTaskFormState || (bloc.state as CreateTaskFormState).title.isEmpty) {
-                    bloc.add(UpdateCreateTaskFormEvent(
-                      title: title,
-                      description: description,
-                      priority: priority,
-                      employeeId: employeeId,
-                      dueDate: dueDate,
-                    ));
-                  }
-
-                  return BlocBuilder<TaskBloc, TaskState>(
-                    builder: (context, state) {
-                      final currentFormState = state is CreateTaskFormState && (state.title.isNotEmpty || title.isNotEmpty)
-                          ? state
-                          : CreateTaskFormState(
-                              title: title,
-                              description: description,
-                              priority: priority,
-                              employeeId: employeeId,
-                              dueDate: dueDate,
-                            );
-                      final currentIsLoading = state is LoadingTaskState;
-                      
-                      return Scaffold(
-                        backgroundColor: AppColor.primary1,
-                        appBar: AppBar(
-                          backgroundColor: AppColor.primary1,
-                          elevation: 0,
-                          leading: IconButton(
-                            icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                          title: Text(
-                            taskid == null ? 'Create Task' : 'Edit Task',
-                            style: const TextStyle(
-                              color: AppColor.primary2,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        body: SingleChildScrollView(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TextFormField(
-                                key: const ValueKey('title_field'),
-                                initialValue: currentFormState.title,
-                                decoration: InputDecoration(
-                                  labelText: 'Title',
-                                  prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  filled: true,
-                                  fillColor: AppColor.primary3,
-                                ),
-                                onChanged: (value) {
-                                  bloc.add(UpdateCreateTaskFormEvent(title: value));
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              TextFormField(
-                                key: const ValueKey('description_field'),
-                                initialValue: currentFormState.description,
-                                maxLines: 4,
-                                decoration: InputDecoration(
-                                  labelText: 'Description',
-                                  prefixIcon: const Icon(Icons.description, color: AppColor.primary2),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  filled: true,
-                                  fillColor: AppColor.primary3,
-                                ),
-                                onChanged: (value) {
-                                  bloc.add(UpdateCreateTaskFormEvent(description: value));
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              DropdownButtonFormField<String>(
-                                value: currentFormState.priority.isEmpty ? 'medium' : currentFormState.priority,
-                                decoration: InputDecoration(
-                                  labelText: 'Priority',
-                                  prefixIcon: const Icon(Icons.priority_high, color: AppColor.primary2),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  filled: true,
-                                  fillColor: AppColor.primary3,
-                                ),
-                                items: priorityOptions.map((priority) {
-                                  return DropdownMenuItem(
-                                    value: priority,
-                                    child: Text(priority),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
-                                  if (value != null) {
-                                    bloc.add(UpdateCreateTaskFormEvent(priority: value));
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              GestureDetector(
-                                onTap: () => pickDate(context, bloc),
-                                child: AbsorbPointer(
-                                  child: TextFormField(
-                                    key: ValueKey('date_${currentFormState.dueDate}'),
-                                    controller: TextEditingController(
-                                      text: currentFormState.dueDate != null
-                                          ? currentFormState.dueDate!.toIso8601String().split('T').first
-                                          : '',
-                                    ),
-                                    decoration: InputDecoration(
-                                      labelText: 'Due Date',
-                                      hintText: 'YYYY-MM-DD',
-                                      prefixIcon: const Icon(Icons.calendar_today, color: AppColor.primary2),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      filled: true,
-                                      fillColor: AppColor.primary3,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              FutureBuilder<List<Profile>>(
-                                future: employeesFuture,
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
-                                    return const Center(child: CircularProgressIndicator());
-                          }
-
-                                  if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
-                                    return Text(
-                                      snapshot.hasError ? 'Error loading employees' : 'No employees available',
-                                      style: const TextStyle(color: AppColor.primary6),
-                                    );
-                                  }
-
-                                  return DropdownButtonFormField<String>(
-                                    value: currentFormState.employeeId,
-                                    decoration: InputDecoration(
-                                      labelText: 'Assign To',
-                                      prefixIcon: const Icon(Icons.person, color: AppColor.primary2),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      filled: true,
-                                      fillColor: AppColor.primary3,
-                                    ),
-                                    items: snapshot.data!.map((employee) {
-                                      return DropdownMenuItem(
-                                        value: employee.id,
-                                        child: Text(employee.fullName),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        bloc.add(UpdateCreateTaskFormEvent(employeeId: value));
-                                      }
-                                    },
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 30),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: currentIsLoading
-                                      ? null
-                                      : () => submitTask(context, bloc, currentFormState),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColor.primary5,
-                                    padding: const EdgeInsets.all(15),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: currentIsLoading
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: AppColor.primary3,
-                                          ),
-                                        )
-                                      : Text(
-                                          taskid == null ? 'Create Task' : 'Update Task',
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                            color: AppColor.primary3,
-                                          ),
-                                        ),
-                      ),
-                              ),
-                            ],
+              child: Text(
+                'Error loading task: ${snapshot.error}',
+                style: const TextStyle(color: AppColor.primary6),
               ),
             ),
           );
-        },
-                  );
-                },
-              );
-            }
+        }
+
+        final taskData = snapshot.data!;
+        final title = taskData['title']?.toString() ?? '';
+        final description = taskData['description']?.toString() ?? '';
+        final priority = taskData['priority']?.toString() ?? 'medium';
+        final employeeId = taskData['assigned_to']?.toString();
+        
+        DateTime? dueDate;
+        final due = taskData['due_date'];
+        if (due != null) {
+          dueDate = due is DateTime ? due : DateTime.tryParse(due.toString());
+        }
+
+        bloc.titleController.text = title;
+        bloc.descriptionController.text = description;
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          bloc.add(UpdateCreateTaskFormEvent(
+            title: title,
+            description: description,
+            priority: priority,
+            employeeId: employeeId,
+            dueDate: dueDate,
+          ));
+        });
+
+        return BlocBuilder<TaskBloc, TaskState>(
+          buildWhen: (previous, current) {
+            return current is LoadingTaskState || current is SuccessState || current is ErrorState;
+          },
+          builder: (context, state) {
+            final isLoading = state is LoadingTaskState;
+            final formState = state is CreateTaskFormState ? state : CreateTaskFormState(
+              title: title,
+              description: description,
+              priority: priority,
+              employeeId: employeeId,
+              dueDate: dueDate,
+            );
 
             return Scaffold(
               backgroundColor: AppColor.primary1,
@@ -423,9 +272,9 @@ class CreateEditTask extends StatelessWidget {
                   icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
-                title: Text(
-                  taskid == null ? 'Create Task' : 'Edit Task',
-                  style: const TextStyle(
+                title: const Text(
+                  'Edit Task',
+                  style: TextStyle(
                     color: AppColor.primary2,
                     fontWeight: FontWeight.bold,
                   ),
@@ -437,8 +286,7 @@ class CreateEditTask extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextFormField(
-                      key: const ValueKey('title_field'),
-                      initialValue: formState.title,
+                      controller: bloc.titleController,
                       decoration: InputDecoration(
                         labelText: 'Title',
                         prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
@@ -454,8 +302,7 @@ class CreateEditTask extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     TextFormField(
-                      key: const ValueKey('description_field'),
-                      initialValue: formState.description,
+                      controller: bloc.descriptionController,
                       maxLines: 4,
                       decoration: InputDecoration(
                         labelText: 'Description',
@@ -564,7 +411,16 @@ class CreateEditTask extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: isLoading
                             ? null
-                            : () => submitTask(context, bloc, formState),
+                            : () => submitTask(
+                                  context,
+                                  bloc,
+                                  taskid,
+                                  bloc.titleController.text,
+                                  bloc.descriptionController.text,
+                                  formState.priority,
+                                  formState.employeeId,
+                                  formState.dueDate,
+                                ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor.primary5,
                           padding: const EdgeInsets.all(15),
@@ -581,9 +437,9 @@ class CreateEditTask extends StatelessWidget {
                                   color: AppColor.primary3,
                                 ),
                               )
-                            : Text(
-                                taskid == null ? 'Create Task' : 'Update Task',
-                                style: const TextStyle(
+                            : const Text(
+                                'Update Task',
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: AppColor.primary3,
@@ -596,8 +452,224 @@ class CreateEditTask extends StatelessWidget {
               ),
             );
           },
-        ),
-      ),
+        );
+      },
+    );
+  }
+}
+
+class _CreateTaskContent extends StatelessWidget {
+  final Future<void> Function(BuildContext, TaskBloc) pickDate;
+  final void Function(BuildContext, TaskBloc, String?, String, String, String, String?, DateTime?) submitTask;
+  final List<String> priorityOptions;
+  final Future<List<Profile>> employeesFuture;
+
+  const _CreateTaskContent({
+    required this.pickDate,
+    required this.submitTask,
+    required this.priorityOptions,
+    required this.employeesFuture,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<TaskBloc, TaskState>(
+      builder: (context, state) {
+        final isLoading = state is LoadingTaskState;
+        final formState = state is CreateTaskFormState
+            ? state
+            : CreateTaskFormState();
+        final bloc = context.read<TaskBloc>();
+
+        return Scaffold(
+          backgroundColor: AppColor.primary1,
+          appBar: AppBar(
+            backgroundColor: AppColor.primary1,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            title: const Text(
+              'Create Task',
+              style: TextStyle(
+                color: AppColor.primary2,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  controller: bloc.titleController,
+                  decoration: InputDecoration(
+                    labelText: 'Title',
+                    prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    filled: true,
+                    fillColor: AppColor.primary3,
+                  ),
+                  onChanged: (value) {
+                    bloc.add(UpdateCreateTaskFormEvent(title: value));
+                  },
+                ),
+                const SizedBox(height: 20),
+                TextFormField(
+                  controller: bloc.descriptionController,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    labelText: 'Description',
+                    prefixIcon: const Icon(Icons.description, color: AppColor.primary2),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    filled: true,
+                    fillColor: AppColor.primary3,
+                  ),
+                  onChanged: (value) {
+                    bloc.add(UpdateCreateTaskFormEvent(description: value));
+                  },
+                ),
+                const SizedBox(height: 20),
+                DropdownButtonFormField<String>(
+                  value: formState.priority.isEmpty ? 'medium' : formState.priority,
+                  decoration: InputDecoration(
+                    labelText: 'Priority',
+                    prefixIcon: const Icon(Icons.priority_high, color: AppColor.primary2),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    filled: true,
+                    fillColor: AppColor.primary3,
+                  ),
+                  items: priorityOptions.map((priority) {
+                    return DropdownMenuItem(
+                      value: priority,
+                      child: Text(priority),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      bloc.add(UpdateCreateTaskFormEvent(priority: value));
+                    }
+                  },
+                ),
+                const SizedBox(height: 20),
+                GestureDetector(
+                  onTap: () => pickDate(context, bloc),
+                  child: AbsorbPointer(
+                    child: TextFormField(
+                      key: ValueKey('date_${formState.dueDate}'),
+                      controller: TextEditingController(
+                        text: formState.dueDate != null
+                            ? formState.dueDate!.toIso8601String().split('T').first
+                            : '',
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Due Date',
+                        hintText: 'YYYY-MM-DD',
+                        prefixIcon: const Icon(Icons.calendar_today, color: AppColor.primary2),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        filled: true,
+                        fillColor: AppColor.primary3,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                FutureBuilder<List<Profile>>(
+                  future: employeesFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                      return Text(
+                        snapshot.hasError ? 'Error loading employees' : 'No employees available',
+                        style: const TextStyle(color: AppColor.primary6),
+                      );
+                    }
+
+                    return DropdownButtonFormField<String>(
+                      value: formState.employeeId,
+                      decoration: InputDecoration(
+                        labelText: 'Assign To',
+                        prefixIcon: const Icon(Icons.person, color: AppColor.primary2),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        filled: true,
+                        fillColor: AppColor.primary3,
+                      ),
+                      items: snapshot.data!.map((employee) {
+                        return DropdownMenuItem(
+                          value: employee.id,
+                          child: Text(employee.fullName),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          bloc.add(UpdateCreateTaskFormEvent(employeeId: value));
+                        }
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 30),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: isLoading
+                        ? null
+                        : () => submitTask(
+                              context,
+                              bloc,
+                              null,
+                              bloc.titleController.text,
+                              bloc.descriptionController.text,
+                              formState.priority,
+                              formState.employeeId,
+                              formState.dueDate,
+                            ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColor.primary5,
+                      padding: const EdgeInsets.all(15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: isLoading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColor.primary3,
+                            ),
+                          )
+                        : const Text(
+                            'Create Task',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppColor.primary3,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
