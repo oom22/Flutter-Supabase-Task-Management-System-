@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
+import 'package:task_manager_project/features/notifications/notifications_screen.dart';
 
 class LoginInScreen extends StatelessWidget {
   const LoginInScreen({super.key});
@@ -24,7 +25,7 @@ class LoginInScreen extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (context) => BlocProvider.value(
                         value: bloc,
-                        child: EmployeeDashboardScreen(),
+                        child: NotificationsScreen(),
                       ),
                     ),
                   );

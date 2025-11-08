@@ -33,19 +33,27 @@ class NotificationsScreen extends StatelessWidget {
               final t = tasks[i];
               final title = (t['title'] ?? 'Untitled').toString();
               final status = (t['status'] ?? '').toString();
-              final priority = (t['priority'] ?? '').toString();
               final updatedAtRaw = t['updated_at']?.toString();
-              return ListTile(
-                leading: const Icon(Icons.notifications),
-                title: Text(title),
-                subtitle: Text(
-                  [
-                    if (status.isNotEmpty) 'Status: $status',
-                    if (priority.isNotEmpty) 'Priority: $priority',
-                    if (updatedAtRaw != null) 'Updated: $updatedAtRaw',
-                  ].join(' • '),
-                ),
-                onTap: () {},
+
+              return FutureBuilder<Map<String, dynamic>?>(
+                future: supa.fetchEmployeeNameById(t['assigned_to']),
+                builder: (context, nameSnap) {
+                  final name = nameSnap.data != null
+                      ? nameSnap.data!['full_name']?.toString() ?? ''
+                      : '';
+                  return ListTile(
+                    leading: const Icon(Icons.notifications),
+                    title: Text(title),
+                    subtitle: Text(
+                      [
+                        if (status.isNotEmpty) 'Status: $status',
+                        if (updatedAtRaw != null) 'Updated: $updatedAtRaw',
+                        if (name.isNotEmpty) 'Updated by: $name',
+                      ].join(' • '),
+                    ),
+                    onTap: () {},
+                  );
+                },
               );
             },
           );
