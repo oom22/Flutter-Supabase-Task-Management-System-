@@ -19,8 +19,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   bool isManager = false;
 
-  String? get currentUserFullName => supabaseIntegration.getCurrentUserFullName();
-
   AuthBloc() : super( AuthInitial()) {
     on<ToggleRole>((event, emit) {
       isManager = event.isManager;

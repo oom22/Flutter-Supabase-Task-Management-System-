@@ -62,7 +62,6 @@ class EmployeeDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authBloc = context.read<AuthBloc>();
-    final fullName = authBloc.currentUserFullName!;
 
     return BlocProvider(
       create: (context) => TaskBloc()..add(FetchEmployeeTasksEvent()),
@@ -70,143 +69,150 @@ class EmployeeDashboardScreen extends StatelessWidget {
         builder: (context) {
           final taskBloc = context.read<TaskBloc>();
 
-          return BlocListener<TaskBloc, TaskState>(
-              listener: (context, state) {
-                if (state is ErrorState) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Error: ${state.msg}'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-              child: BlocBuilder<TaskBloc, TaskState>(
-                builder: (context, state) {
-                  if (state is LoadingTaskState) {
-                    return Scaffold(
-                      body: const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    );
-                  }
+          return FutureBuilder<String?>(
+            future: authBloc.supabaseIntegration.getCurrentUserFullName(),
+            builder: (context, snapshot) {
+              final fullName = snapshot.data ?? 'User';
 
-                  final tasks = state is TasksLoadedState ? state.tasks : <Tasks>[];
-                  final tasksByStatus = taskBloc.groupTasksByStatus(tasks);
+              return BlocListener<TaskBloc, TaskState>(
+                  listener: (context, state) {
+                    if (state is ErrorState) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error: ${state.msg}'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  },
+                  child: BlocBuilder<TaskBloc, TaskState>(
+                    builder: (context, state) {
+                      if (state is LoadingTaskState) {
+                        return Scaffold(
+                          body: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
 
-                  return DefaultTabController(
-                    length: tasksByStatus.length,
-                    child: Scaffold(
-                      backgroundColor: AppColor.primary1,
-                      body: SafeArea(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 20, top: 20, right: 20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                      final tasks = state is TasksLoadedState ? state.tasks : <Tasks>[];
+                      final tasksByStatus = taskBloc.groupTasksByStatus(tasks);
+
+                      return DefaultTabController(
+                        length: tasksByStatus.length,
+                        child: Scaffold(
+                          backgroundColor: AppColor.primary1,
+                          body: SafeArea(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 20, top: 20, right: 20),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      IconButton(
-                                        onPressed: () {
-                                          taskBloc.add(FetchEmployeeTasksEvent());
-                                        },
-                                        icon: const Icon(Icons.refresh),
-                                        tooltip: 'Refresh tasks',
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: () {
+                                              taskBloc.add(FetchEmployeeTasksEvent());
+                                            },
+                                            icon: const Icon(Icons.refresh),
+                                            tooltip: 'Refresh tasks',
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Text(
+                                        'Hello $fullName!',
+                                        style: const TextStyle(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      const Text(
+                                        'Have a nice day.',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary6,
+                                        ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 20),
-                                  Text(
-                                    'Hello $fullName!',
-                                    style: const TextStyle(
-                                      fontSize: 26,
+                                ),
+                                const StatusFiltersBar(),
+                                const Padding(
+                                  padding: EdgeInsets.all(20),
+                                  child: Text(
+                                    'Progress',
+                                    style: TextStyle(
+                                      fontSize: 22,
                                       fontWeight: FontWeight.bold,
                                       color: AppColor.primary2,
                                     ),
                                   ),
-                                  const SizedBox(height: 5),
-                                  const Text(
-                                    'Have a nice day.',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColor.primary6,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const StatusFiltersBar(),
-                            const Padding(
-                              padding: EdgeInsets.all(20),
-                              child: Text(
-                                'Progress',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColor.primary2,
                                 ),
-                              ),
-                            ),
-                            Expanded(
-                              child: TabBarView(
-                                children: tasksByStatus.keys.map((statusKey) {
-                                  final statusTasks = tasksByStatus[statusKey]!;
+                                Expanded(
+                                  child: TabBarView(
+                                    children: tasksByStatus.keys.map((statusKey) {
+                                      final statusTasks = tasksByStatus[statusKey]!;
 
-                                  if (statusTasks.isEmpty) {
-                                    return Center(
-                                      child: Text(
-                                        'No $statusKey tasks',
-                                        style: const TextStyle(
-                                          color: AppColor.primary6,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    );
-                                  }
+                                      if (statusTasks.isEmpty) {
+                                        return Center(
+                                          child: Text(
+                                            'No $statusKey tasks',
+                                            style: const TextStyle(
+                                              color: AppColor.primary6,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        );
+                                      }
 
-                                  return ListView.builder(
-                                    itemCount: statusTasks.length,
-                                    itemBuilder: (context, index) {
-                                      final task = statusTasks[index];
-                                      final statusColor = getStatusColor(
-                                        task.status ?? 'pending',
+                                      return ListView.builder(
+                                        itemCount: statusTasks.length,
+                                        itemBuilder: (context, index) {
+                                          final task = statusTasks[index];
+                                          final statusColor = getStatusColor(
+                                            task.status ?? 'pending',
+                                          );
+                                          final priorityColor =
+                                              getPriorityColor(task.priority);
+
+                                          return Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: ProgressTaskItem(
+                                              title: task.title,
+                                              date: formatDate(task.dueDate),
+                                              statusIndicatorColor: priorityColor,
+                                              priorityText: task.priority ?? 'medium',
+                                              taskId: task.id ?? '',
+                                              onCommentTap: () {
+                                                CommentBottomSheet.show(
+                                                  context,
+                                                  task.id ?? '',
+                                                  task.title,
+                                                );
+                                              },
+                                            ),
+                                          );
+                                        },
                                       );
-                                      final priorityColor =
-                                          getPriorityColor(task.priority);
-
-                                      return Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: ProgressTaskItem(
-                                          title: task.title,
-                                          date: formatDate(task.dueDate),
-                                          statusIndicatorColor: priorityColor,
-                                          priorityText: task.priority ?? 'medium',
-                                          taskId: task.id ?? '',
-                                          onCommentTap: () {
-                                            CommentBottomSheet.show(
-                                              context,
-                                              task.id ?? '',
-                                              task.title,
-                                            );
-                                          },
-                                        ),
-                                      );
-                                    },
-                                  );
-                                }).toList(),
-                              ),
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+              );
+            },
           );
         },
       ),

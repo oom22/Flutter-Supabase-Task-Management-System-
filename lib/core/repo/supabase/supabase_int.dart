@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:task_manager_project/core/models/profile/profile_model.dart';
 
 class SupabaseIntegration {
   late SupabaseClient _supabase;
@@ -63,9 +64,28 @@ class SupabaseIntegration {
     return _supabase.auth.currentUser?.id;
   }
 
-  String? getCurrentUserFullName() {
-    final user = _supabase.auth.currentUser;
-    return user?.userMetadata?['full_name'] as String?;
+  Future<Profile?> getCurrentUserProfile() async {
+    final currentUserId = getCurrentUserId();
+    if (currentUserId == null) {
+      return null;
+    }
+
+    try {
+      final response = await _supabase
+          .from('profiles')
+          .select()
+          .eq('id', currentUserId)
+          .single();
+
+      return ProfileMapper.fromMap(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<String?> getCurrentUserFullName() async {
+    final profile = await getCurrentUserProfile();
+    return profile?.fullName;
   }
 
   Future<void> addComment({
