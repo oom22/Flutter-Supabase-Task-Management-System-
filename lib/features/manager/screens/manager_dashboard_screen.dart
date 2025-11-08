@@ -289,7 +289,10 @@ class ManagerDashboardScreen extends StatelessWidget {
                                               ),
                                             );
                                           },
-                                          icon: Icon(Icons.logout_outlined),
+                                          icon: Icon(
+                                            Icons.logout_outlined,
+                                            color: Colors.red,
+                                          ),
                                         ),
 
                                         IconButton(
