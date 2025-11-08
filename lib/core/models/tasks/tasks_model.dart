@@ -6,7 +6,7 @@ part 'tasks_model.mapper.dart';
 
 @MappableClass()
 class Tasks with TasksMappable {
-  final String id;
+  final String? id;
   final String title;
   final String? description;
   final String? status;
