@@ -5,6 +5,7 @@ import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
 import 'package:task_manager_project/core/theme/app_color.dart';
 import 'package:task_manager_project/core/utils/task_utils.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
+import 'package:task_manager_project/features/auth/screens/sign_in.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/status_filters_bar.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/task_card.dart';
 import 'package:task_manager_project/features/notifications/notifications_screen.dart';
@@ -231,13 +232,78 @@ class ManagerDashboardScreen extends StatelessWidget {
                                       children: [
                                         IconButton(
                                           onPressed: () {
+                                            showDialog(
+                                              context: context,
+                                              builder: (dialogContext) => AlertDialog(
+                                                title: const Text(
+                                                  'Sign Out',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColor.primary2,
+                                                  ),
+                                                ),
+                                                content: Text(
+                                                  'Are you sure you want to Sign Out?',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary2
+                                                        .withValues(alpha: 0.8),
+                                                  ),
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          dialogContext,
+                                                        ).pop(),
+                                                    child: const Text(
+                                                      'Cancel',
+                                                      style: TextStyle(
+                                                        color:
+                                                            AppColor.primary2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  ElevatedButton(
+                                                    style:
+                                                        ElevatedButton.styleFrom(
+                                                          backgroundColor:
+                                                              Colors.red,
+                                                        ),
+                                                    onPressed: () async {
+                                                      await Navigator.pushReplacement(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              const LoginInScreen(),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: const Text(
+                                                      'Sign Out',
+                                                      style: TextStyle(
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                          icon: Icon(
+                                            Icons.logout_outlined,
+                                            color: Colors.red,
+                                          ),
+                                        ),
+
+                                        IconButton(
+                                          onPressed: () {
                                             taskBloc.add(
                                               FetchManagerTasksEvent(),
                                             );
                                           },
                                           icon: const Icon(Icons.refresh),
                                         ),
-                                        SizedBox(width: 270),
+                                        SizedBox(width: 220),
                                         IconButton(
                                           onPressed: () async {
                                             await Navigator.push(
