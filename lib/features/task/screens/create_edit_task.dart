@@ -14,11 +14,23 @@ class CreateEditTask extends StatelessWidget {
   final TextEditingController dueDateController = TextEditingController();
   final TextEditingController assigndToController = TextEditingController();
 
+  final String? taskid;
+
   final List<String> statusOptions = ['pending', 'in_progress', 'completed'];
   final List<String> priorityOptions = ['low', 'medium', 'high', 'urgent'];
-  CreateEditTask({super.key});
 
-  Future<void> _pickDate(BuildContext context) async {
+  CreateEditTask({this.taskid, super.key});
+
+  Future<Map<String, dynamic>?> loadTask(String id) async {
+    final data = await Supabase.instance.client
+        .from('tasks')
+        .select('title, description, status, priority, due_date, assigned_to')
+        .eq('id', id)
+        .single();
+    return data;
+  }
+
+  Future<void> pickDate(BuildContext context) async {
     final results = await showCalendarDatePicker2Dialog(
       context: context,
       config: CalendarDatePicker2WithActionButtonsConfig(
@@ -33,9 +45,138 @@ class CreateEditTask extends StatelessWidget {
 
     if (results != null && results.isNotEmpty && results.first != null) {
       final picked = results.first!;
-      // Save as YYYY-MM-DD (ISO date part)
       dueDateController.text = picked.toIso8601String().split('T').first;
     }
+  }
+
+  void fillControllersOnce(Map<String, dynamic>? t) {
+    if (t == null) return;
+    titleController.text = (t['title']).toString();
+
+    if (descriptionController.text.isEmpty) {
+      descriptionController.text = (t['description']).toString();
+
+      statusController.text = (t['status']).toString();
+
+      priorityController.text = (t['priority']).toString();
+    }
+    assigndToController.text = (t['assigned_to']).toString();
+
+    final due = t['due_date'];
+    if (due != null && due.toString().isNotEmpty) {
+      // Handle either string or DateTime from Supabase
+      final dt = due is DateTime ? due : DateTime.tryParse(due.toString());
+      if (dt != null) {
+        dueDateController.text = dt.toIso8601String().split('T').first;
+      }
+    }
+  }
+
+  Widget form(BuildContext context) {
+    final bloc = context.read<TaskBloc>();
+
+    return Column(
+      children: [
+        CustomField(hint: "title", label: 'title', controller: titleController),
+        CustomField(
+          hint: "description",
+          label: 'description',
+          controller: descriptionController,
+        ),
+
+        DropdownMenu<String>(
+          label: const Text('priority'),
+          initialSelection: priorityController.text.isEmpty
+              ? null
+              : priorityController.text,
+          dropdownMenuEntries: priorityOptions
+              .map((s) => DropdownMenuEntry<String>(value: s, label: s))
+              .toList(),
+          onSelected: (value) {
+            priorityController.text = value ?? '';
+          },
+        ),
+
+        GestureDetector(
+          onTap: () async {
+            await pickDate(context);
+          },
+          child: AbsorbPointer(
+            child: CustomField(
+              hint: "YYYY-MM-DD",
+              label: 'due date',
+              controller: dueDateController,
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: Supabase.instance.client
+              .from('profiles')
+              .select()
+              .eq('role', 'employee'),
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const DropdownMenu<String>(dropdownMenuEntries: []);
+            }
+
+            if (snap.hasError) {
+              return Text('Error: ${snap.error}');
+            }
+
+            final rows = snap.data ?? <Map<String, dynamic>>[];
+            final entries = rows.map((r) {
+              final id = (r['id'] ?? '').toString();
+              final label = (r['full_name'] ?? r['email'] ?? id).toString();
+              return DropdownMenuEntry<String>(value: id, label: label);
+            }).toList();
+
+            return DropdownMenu<String>(
+              label: const Text('assigned to'),
+              dropdownMenuEntries: entries,
+              onSelected: (value) => assigndToController.text = value ?? '',
+              initialSelection: assigndToController.text.isEmpty
+                  ? null
+                  : assigndToController.text,
+            );
+          },
+        ),
+
+        const SizedBox(height: 16),
+
+        ElevatedButton(
+          onPressed: () {
+            DateTime? dueDate;
+            if (dueDateController.text.isNotEmpty) {
+              dueDate = DateTime.tryParse(dueDateController.text);
+            }
+
+            bloc.add(
+              CreateTaskEvent(
+                task: Tasks(
+                  id: taskid,
+                  title: titleController.text,
+                  description: descriptionController.text,
+                  status: statusController.text.isEmpty
+                      ? 'pending'
+                      : statusController.text,
+                  priority: priorityController.text,
+                  dueDate: dueDate!,
+                  createdBy: '',
+                  assignedTo: assigndToController.text,
+                  createdAt: null,
+                  updatedAt: null,
+                  completedAt: null,
+                ),
+              ),
+            );
+          },
+          child: const Text('add'),
+        ),
+      ],
+    );
   }
 
   @override
@@ -44,132 +185,26 @@ class CreateEditTask extends StatelessWidget {
       create: (context) => TaskBloc(),
       child: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
-          final bloc = context.read<TaskBloc>();
           return Scaffold(
             appBar: AppBar(title: const Text('Create / Edit Task')),
             body: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    CustomField(
-                      hint: "title",
-                      label: 'title',
-                      controller: titleController,
-                    ),
-                    CustomField(
-                      hint: "description",
-                      label: 'description',
-                      controller: descriptionController,
-                    ),
-
-                    // PRIORITY as a dropdown linked to priorityController
-                    DropdownMenu<String>(
-                      label: const Text('priority'),
-                      initialSelection: priorityController.text.isEmpty
-                          ? null
-                          : priorityController.text,
-                      dropdownMenuEntries: priorityOptions
-                          .map(
-                            (s) => DropdownMenuEntry<String>(
-                              value: s,
-                              label: s.replaceAll('_', ' '),
-                            ),
-                          )
-                          .toList(),
-                      onSelected: (value) {
-                        priorityController.text = value ?? '';
-                      },
-                    ),
-
-                    // Tap to open date picker
-                    GestureDetector(
-                      onTap: () async {
-                        FocusScope.of(context).unfocus();
-                        await _pickDate(context);
-                      },
-                      child: AbsorbPointer(
-                        child: CustomField(
-                          hint: "YYYY-MM-DD",
-                          label: 'due date',
-                          controller: dueDateController,
-                        ),
+                child: taskid == null
+                    ? form(context)
+                    : FutureBuilder<Map<String, dynamic>?>(
+                        future: loadTask(taskid!),
+                        builder: (context, snap) {
+                          if (snap.connectionState != ConnectionState.done) {
+                            return const CircularProgressIndicator();
+                          }
+                          if (snap.hasError) {
+                            return Text('Error loading task: ${snap.error}');
+                          }
+                          fillControllersOnce(snap.data);
+                          return form(context);
+                        },
                       ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // Employees dropdown (selects profiles with role='employee')
-                    FutureBuilder<List<Map<String, dynamic>>>(
-                      future: Supabase.instance.client
-                          .from('profiles')
-                          .select()
-                          .eq('role', 'employee'),
-                      builder: (context, snap) {
-                        if (snap.connectionState != ConnectionState.done) {
-                          return const DropdownMenu<String>(
-                            dropdownMenuEntries: [],
-                          );
-                        }
-
-                        if (snap.hasError) {
-                          return Text('Error: ${snap.error}');
-                        }
-
-                        final rows =
-                            snap.data ?? const <Map<String, dynamic>>[];
-                        final entries = rows.map((r) {
-                          final id = (r['id'] ?? '').toString();
-                          final label = (r['full_name'] ?? r['email'] ?? id)
-                              .toString();
-                          return DropdownMenuEntry<String>(
-                            value: id,
-                            label: label,
-                          );
-                        }).toList();
-
-                        return DropdownMenu<String>(
-                          dropdownMenuEntries: entries,
-                          onSelected: (value) =>
-                              assigndToController.text = value ?? '',
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    ElevatedButton(
-                      onPressed: () {
-                        DateTime? dueDate;
-                        if (dueDateController.text.isNotEmpty) {
-                          dueDate = DateTime.tryParse(dueDateController.text);
-                        }
-
-                        bloc.add(
-                          CreateTaskEvent(
-                            task: Tasks(
-                              id: '',
-                              title: titleController.text.trim(),
-                              description: descriptionController.text.trim(),
-                              status: statusController.text.trim().isEmpty
-                                  ? 'pending'
-                                  : statusController.text.trim(),
-                              priority: priorityController.text.trim(),
-                              dueDate:
-                                  dueDate!, // nullable in your model? if so, remove !
-                              createdBy: '',
-                              assignedTo: assigndToController.text.trim(),
-                              createdAt: null,
-                              updatedAt: null,
-                              completedAt: null,
-                            ),
-                          ),
-                        );
-                      },
-                      child: const Text('add'),
-                    ),
-                  ],
-                ),
               ),
             ),
           );
