@@ -29,5 +29,13 @@ flutter:
   assets:
     - assets/images/
     - '.env'
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
   uses-material-design: true
 

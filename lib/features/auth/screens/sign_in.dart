@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
-import 'package:task_manager_project/features/notifications/notifications_screen.dart';
 import 'package:task_manager_project/features/manager/screens/manager_dashboard_screen.dart';
 
 class LoginInScreen extends StatelessWidget {
@@ -11,7 +10,7 @@ class LoginInScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     return BlocProvider(
       create: (context) => AuthBloc(),
@@ -23,7 +22,9 @@ class LoginInScreen extends StatelessWidget {
             body: BlocListener<AuthBloc, AuthState>(
               listener: (context, state) {
                 if (state is SucsessSignin) {
-                  bloc.supabaseIntegration.getCurrentUserProfile().then((profile) {
+                  bloc.supabaseIntegration.getCurrentUserProfile().then((
+                    profile,
+                  ) {
                     if (profile != null) {
                       if (profile.role == 'manager') {
                         Navigator.pushReplacement(
@@ -62,7 +63,7 @@ class LoginInScreen extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Form(
-                      key: _formKey,
+                      key: formKey,
                       child: SingleChildScrollView(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -146,7 +147,7 @@ class LoginInScreen extends StatelessWidget {
                                     onPressed: state is AuthLoading
                                         ? null
                                         : () {
-                                            if (_formKey.currentState!
+                                            if (formKey.currentState!
                                                 .validate()) {
                                               bloc.add(trySignIn());
                                             }
