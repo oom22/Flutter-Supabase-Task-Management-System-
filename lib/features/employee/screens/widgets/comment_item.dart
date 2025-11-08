@@ -23,7 +23,28 @@ class CommentItem extends StatelessWidget {
           .getProfileById(comment.userId)
           .then((profile) => profile?.fullName),
       builder: (context, snapshot) {
-        final userName = snapshot.data ?? 'Unknown';
+        if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+          return Container(
+            margin: const EdgeInsets.only(bottom: 15),
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: AppColor.primary1,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColor.primary3.withOpacity(0.2),
+                width: 1,
+              ),
+            ),
+            child: const Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          );
+        }
+
         return Container(
           margin: const EdgeInsets.only(bottom: 15),
           padding: const EdgeInsets.all(15),
@@ -55,7 +76,7 @@ class CommentItem extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          userName,
+                          snapshot.data!,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: AppColor.primary2,
