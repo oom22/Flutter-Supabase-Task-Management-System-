@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
+import 'package:task_manager_project/core/utils/task_utils.dart';
+import 'package:task_manager_project/features/task/screens/create_edit_task.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -33,7 +35,12 @@ class NotificationsScreen extends StatelessWidget {
               final t = tasks[i];
               final title = (t['title'] ?? 'Untitled').toString();
               final status = (t['status'] ?? '').toString();
-              final updatedAtRaw = t['updated_at']?.toString();
+
+              final iso = t['updated_at']?.toString();
+              final updatedAtDt = iso != null
+                  ? DateTime.tryParse(iso)?.toLocal()
+                  : null;
+              final updatedAtText = TaskUtils.formatDate(updatedAtDt);
 
               return FutureBuilder<Map<String, dynamic>?>(
                 future: supa.fetchEmployeeNameById(t['assigned_to']),
@@ -47,11 +54,18 @@ class NotificationsScreen extends StatelessWidget {
                     subtitle: Text(
                       [
                         if (status.isNotEmpty) 'Status: $status',
-                        if (updatedAtRaw != null) 'Updated: $updatedAtRaw',
+                        if (updatedAtText != null) 'Updated at: $updatedAtText',
                         if (name.isNotEmpty) 'Updated by: $name',
                       ].join(' • '),
                     ),
-                    onTap: () {},
+                    onLongPress: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              CreateEditTask(taskid: t['id']?.toString()),
+                        ),
+                      );
+                    },
                   );
                 },
               );
