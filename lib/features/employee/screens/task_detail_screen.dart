@@ -151,6 +151,30 @@ class TaskDetailScreen extends StatelessWidget {
                               FutureBuilder<String?>(
                                 future: supabaseIntegration.getProfileById(task.createdBy).then((profile) => profile?.fullName),
                                 builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+                                    return Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(Icons.person_outline, color: primaryColor, size: 24),
+                                        const SizedBox(width: 15),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Assigned By',
+                                              style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  }
                                   return Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
