@@ -204,17 +204,19 @@ class CreateEditTask extends StatelessWidget {
                     dueDate = due is DateTime ? due : DateTime.tryParse(due.toString());
                   }
 
-                  bloc.add(UpdateCreateTaskFormEvent(
-                    title: title,
-                    description: description,
-                    priority: priority,
-                    employeeId: employeeId,
-                    dueDate: dueDate,
-                  ));
+                  if (bloc.state is! CreateTaskFormState || (bloc.state as CreateTaskFormState).title.isEmpty) {
+                    bloc.add(UpdateCreateTaskFormEvent(
+                      title: title,
+                      description: description,
+                      priority: priority,
+                      employeeId: employeeId,
+                      dueDate: dueDate,
+                    ));
+                  }
 
                   return BlocBuilder<TaskBloc, TaskState>(
                     builder: (context, state) {
-                      final currentFormState = state is CreateTaskFormState
+                      final currentFormState = state is CreateTaskFormState && (state.title.isNotEmpty || title.isNotEmpty)
                           ? state
                           : CreateTaskFormState(
                               title: title,
