@@ -259,9 +259,6 @@ class CreateEditTask extends StatelessWidget {
                                   filled: true,
                                   fillColor: AppColor.primary3,
                                 ),
-                                onEditingComplete: () {
-                                  FocusScope.of(context).unfocus();
-                                },
                                 onChanged: (value) {
                                   bloc.add(UpdateCreateTaskFormEvent(title: value));
                                 },
