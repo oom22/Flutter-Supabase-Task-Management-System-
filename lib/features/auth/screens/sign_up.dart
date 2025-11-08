@@ -8,6 +8,7 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
     return BlocProvider(
       create: (context) => AuthBloc(),
       child: Builder(
@@ -42,6 +43,7 @@ class SignUpScreen extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Form(
+                      key: _formKey,
                       child: SingleChildScrollView(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -163,13 +165,14 @@ class SignUpScreen extends StatelessWidget {
                                 return SizedBox(
                                   width: double.infinity,
                                   child: ElevatedButton(
-                                    onPressed:
-                                        state is AuthInitial ||
-                                                state is AuthError
-                                            ? () {
-                                                bloc.add(trySignUp());
-                                              }
-                                            : null,
+                                    onPressed: state is AuthLoading
+                                        ? null
+                                        : () {
+                                            if (_formKey.currentState!
+                                                .validate()) {
+                                              bloc.add(trySignUp());
+                                            }
+                                          },
                                     style: ElevatedButton.styleFrom(
                                       padding: EdgeInsets.symmetric(
                                         vertical: 16,
