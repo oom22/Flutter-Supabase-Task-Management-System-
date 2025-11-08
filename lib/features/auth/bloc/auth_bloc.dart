@@ -17,10 +17,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   bool isManager = false;
 
-  AuthBloc() : super(const AuthInitial()) {
+  AuthBloc() : super( AuthInitial()) {
     on<ToggleRole>((event, emit) {
       isManager = event.isManager;
-      emit(const AuthInitial());
+      emit( AuthInitial());
     });
 
     on<trySignUp>((event, emit) async {
