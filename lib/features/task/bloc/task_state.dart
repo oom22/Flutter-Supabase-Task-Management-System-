@@ -21,6 +21,14 @@ final class ErrorState extends TaskState {
 
 final class SuccessState extends TaskState {}
 
+final class TaskDeletedState extends TaskState {}
+
+final class TaskStatusUpdatedState extends TaskState {
+  final String newStatus;
+
+  TaskStatusUpdatedState({required this.newStatus});
+}
+
 final class AddingCommentState extends TaskState {}
 
 final class CommentsLoadedState extends TaskState {

@@ -37,6 +37,7 @@ class SupabaseIntegration {
         .from('tasks')
         .select()
         .eq('assigned_to', userId)
+        .neq('status', 'cancelled')
         .order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(response);
   }
@@ -46,6 +47,7 @@ class SupabaseIntegration {
         .from('tasks')
         .select()
         .eq('created_by', managerId)
+        .neq('status', 'cancelled')
         .order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(response);
   }
@@ -194,6 +196,16 @@ class SupabaseIntegration {
           'status': status,
           'updated_at': DateTime.now().toIso8601String(),
           if (status == 'completed') 'completed_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', taskId);
+  }
+
+  Future<void> deleteTask(String taskId) async {
+    await _supabase
+        .from('tasks')
+        .update({
+          'status': 'cancelled',
+          'updated_at': DateTime.now().toIso8601String(),
         })
         .eq('id', taskId);
   }

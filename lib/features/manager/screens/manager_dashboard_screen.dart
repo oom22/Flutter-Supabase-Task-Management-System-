@@ -284,6 +284,9 @@ class ManagerDashboardScreen extends StatelessWidget {
                                             onCommentTap: () {
                                               // TODO: Show comments for manager
                                             },
+                                            onTaskUpdated: () {
+                                              taskBloc.add(FetchManagerTasksEvent());
+                                            },
                                           ),
                                         );
                                       },

@@ -7,11 +7,13 @@ import 'package:task_manager_project/features/employee/screens/task_detail_scree
 class ProgressTaskItem extends StatelessWidget {
   final Tasks task;
   final VoidCallback? onCommentTap;
+  final VoidCallback? onTaskUpdated;
 
   const ProgressTaskItem({
     required this.task,
     super.key,
     this.onCommentTap,
+    this.onTaskUpdated,
   });
 
   @override
@@ -39,8 +41,8 @@ class ProgressTaskItem extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           InkWell(
-            onTap: () {
-              Navigator.of(context).push(
+            onTap: () async {
+              final result = await Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => TaskDetailScreen(
                     taskId: task.id ?? '',
@@ -48,6 +50,9 @@ class ProgressTaskItem extends StatelessWidget {
                   ),
                 ),
               );
+              if (result == true && onTaskUpdated != null) {
+                onTaskUpdated!();
+              }
             },
 
             child: Row(

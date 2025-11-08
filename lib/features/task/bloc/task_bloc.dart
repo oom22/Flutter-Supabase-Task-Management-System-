@@ -133,7 +133,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
     });
 
-    on<DeleteTaskEvent>((event, emit) {});
+    on<DeleteTaskEvent>((event, emit) async {
+      try {
+        emit(LoadingTaskState());
+        await supabaseIntegration.deleteTask(event.taskId);
+        emit(TaskDeletedState());
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
     on<EditTaskEvent>((event, emit) {});
 
     on<AddCommentEvent>((event, emit) async {
@@ -181,7 +189,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           taskId: event.taskId,
           status: event.status,
         );
-        emit(SuccessState());
+        emit(TaskStatusUpdatedState(newStatus: event.status));
       } catch (e) {
         emit(ErrorState(msg: e.toString()));
       }

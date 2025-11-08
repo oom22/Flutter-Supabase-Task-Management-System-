@@ -137,7 +137,7 @@ class TaskDetailScreen extends StatelessWidget {
                     ),
                   ),
                   actions: [
-                    if (canEdit)
+                    if (canEdit) ...[
                       IconButton(
                         icon: const Icon(Icons.edit, color: AppColor.primary2),
                         onPressed: () async {
@@ -152,20 +152,60 @@ class TaskDetailScreen extends StatelessWidget {
                           }
                         },
                       ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text(
+                                'Delete Task',
+                                style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.primary2),
+                              ),
+                              content: Text(
+                                'Are you sure you want to cancel this task?',
+                                style: TextStyle(color: AppColor.primary2.withOpacity(0.8)),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(dialogContext).pop(),
+                                  child: const Text('Cancel', style: TextStyle(color: AppColor.primary2)),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                  onPressed: () {
+                                    Navigator.of(dialogContext).pop();
+                                    taskBloc.add(DeleteTaskEvent(taskId: taskId));
+                                  },
+                                  child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ],
                 ),
                 body: BlocListener<TaskBloc, TaskState>(
                   listener: (context, state) {
-                    if (state is SuccessState) {
-                      Navigator.of(context).pop();
+                    if (state is TaskDeletedState) {
+                      Navigator.of(context).pop(true);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Task status updated to: $nextStatus'),
-                          backgroundColor: AppColor.primary5,
+                        const SnackBar(
+                          content: Text('Task cancelled successfully'),
+                          backgroundColor: Colors.green,
                         ),
                       );
+                    } else if (state is TaskStatusUpdatedState) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Task status updated to: ${state.newStatus}'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                      Navigator.of(context).pop(true);
                     } else if (state is ErrorState) {
-                      Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Error: ${state.msg}'), backgroundColor: Colors.red),
                       );

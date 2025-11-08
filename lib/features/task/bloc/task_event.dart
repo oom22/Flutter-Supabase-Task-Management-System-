@@ -13,7 +13,11 @@ class FetchEmployeeTasksEvent extends TaskEvent {}
 
 class FetchManagerTasksEvent extends TaskEvent {}
 
-class DeleteTaskEvent extends TaskEvent {}
+class DeleteTaskEvent extends TaskEvent {
+  final String taskId;
+
+  DeleteTaskEvent({required this.taskId});
+}
 
 class EditTaskEvent extends TaskEvent {}
 
