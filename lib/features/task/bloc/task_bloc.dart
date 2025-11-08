@@ -99,5 +99,18 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         emit(ErrorState(msg: e.toString()));
       }
     });
+
+    on<UpdateTaskStatusEvent>((event, emit) async {
+      try {
+        emit(LoadingTaskState());
+        await supabaseIntegration.updateTaskStatus(
+          taskId: event.taskId,
+          status: event.status,
+        );
+        emit(SuccessState());
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
   }
 }

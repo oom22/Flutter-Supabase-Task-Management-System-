@@ -36,8 +36,34 @@ class SupabaseIntegration {
         .from('tasks')
         .select()
         .eq('assigned_to', userId)
-        .order('created_at');
+        .order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<Map<String, dynamic>?> fetchTaskById(String taskId) async {
+    try {
+      final response = await _supabase
+          .from('tasks')
+          .select()
+          .eq('id', taskId)
+          .maybeSingle();
+      return response;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<Profile?> getProfileById(String userId) async {
+    try {
+      final response = await _supabase
+          .from('profiles')
+          .select()
+          .eq('id', userId)
+          .single();
+      return ProfileMapper.fromMap(response);
+    } catch (e) {
+      return null;
+    }
   }
 
   Future<void> createTask({
@@ -102,5 +128,19 @@ class SupabaseIntegration {
       'user_id': currentUserId,
       'comment': comment,
     });
+  }
+
+  Future<void> updateTaskStatus({
+    required String taskId,
+    required String status,
+  }) async {
+    await _supabase
+        .from('tasks')
+        .update({
+          'status': status,
+          'updated_at': DateTime.now().toIso8601String(),
+          if (status == 'completed') 'completed_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', taskId);
   }
 }

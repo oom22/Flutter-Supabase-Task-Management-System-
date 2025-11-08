@@ -1,27 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
 import 'package:task_manager_project/core/theme/app_color.dart';
+import 'package:task_manager_project/core/utils/task_utils.dart';
 import 'package:task_manager_project/features/employee/screens/task_detail_screen.dart';
 
 class ProgressTaskItem extends StatelessWidget {
-  final String title;
-  final String date;
-  final Color statusIndicatorColor;
-  final String priorityText;
-  final String taskId;
+  final Tasks task;
   final VoidCallback? onCommentTap;
 
   const ProgressTaskItem({
-    required this.title,
-    required this.date,
-    required this.statusIndicatorColor,
-    required this.priorityText,
+    required this.task,
     super.key,
-    required this.taskId,
     this.onCommentTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final priorityColor = TaskUtils.getPriorityColor(task.priority);
+    final formattedDate = TaskUtils.formatDate(task.dueDate);
+    final priorityText = task.priority ?? 'medium';
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       padding: const EdgeInsets.all(15),
@@ -44,7 +42,10 @@ class ProgressTaskItem extends StatelessWidget {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => TaskDetailScreen(taskId: taskId),
+                  builder: (context) => TaskDetailScreen(
+                    taskId: task.id ?? '',
+                    task: task,
+                  ),
                 ),
               );
             },
@@ -70,7 +71,7 @@ class ProgressTaskItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        task.title,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -83,7 +84,7 @@ class ProgressTaskItem extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            date,
+                            formattedDate,
                             style: TextStyle(
                               fontSize: 14,
                               color: AppColor.primary6,
@@ -98,10 +99,10 @@ class ProgressTaskItem extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: statusIndicatorColor.withOpacity(0.1),
+                              color: priorityColor.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(
-                                color: statusIndicatorColor,
+                                color: priorityColor,
                                 width: 0.5,
                               ),
                             ),
@@ -110,7 +111,7 @@ class ProgressTaskItem extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: statusIndicatorColor,
+                                color: priorityColor,
                               ),
                             ),
                           ),

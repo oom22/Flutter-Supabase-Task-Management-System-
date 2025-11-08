@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
 import 'package:task_manager_project/core/theme/app_color.dart';
+import 'package:task_manager_project/core/utils/task_utils.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/comment_bottom_sheet.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/status_filters_bar.dart';
@@ -11,53 +11,6 @@ import 'package:task_manager_project/features/task/bloc/task_bloc.dart';
 
 class EmployeeDashboardScreen extends StatelessWidget {
   const EmployeeDashboardScreen({super.key});
-
-
-  Color getStatusColor(String status) {
-    switch (status) {
-      case 'pending':
-        return Colors.red;
-      case 'in_progress':
-        return Colors.orange;
-      case 'completed':
-        return Colors.green;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  String formatDate(DateTime? date) {
-    if (date == null) return 'No date';
-    final now = DateTime.now();
-    final difference = date.difference(now).inDays;
-
-    if (difference == 0) {
-      return 'Today';
-    } else if (difference == 1) {
-      return 'Tomorrow';
-    } else if (difference == -1) {
-      return 'Yesterday';
-    } else if (difference > 0 && difference < 7) {
-      return DateFormat('EEEE').format(date);
-    } else {
-      return DateFormat('MMM dd, yyyy').format(date);
-    }
-  }
-
-  Color getPriorityColor(String? priority) {
-    switch (priority?.toLowerCase()) {
-      case 'urgent':
-        return Colors.red;
-      case 'high':
-        return Colors.orange;
-      case 'medium':
-        return Colors.blue;
-      case 'low':
-        return Colors.green;
-      default:
-        return Colors.grey;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +40,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
                   },
                   child: BlocBuilder<TaskBloc, TaskState>(
                     builder: (context, state) {
-                      if (state is LoadingTaskState) {
+                      if (state is LoadingTaskState || state is AddingCommentState) {
                         return Scaffold(
                           body: const Center(
                             child: CircularProgressIndicator(),
@@ -95,8 +48,120 @@ class EmployeeDashboardScreen extends StatelessWidget {
                         );
                       }
 
-                      final tasks = state is TasksLoadedState ? state.tasks : <Tasks>[];
+                      if (state is ErrorState) {
+                        return Scaffold(
+                          body: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('Error: ${state.msg}'),
+                                const SizedBox(height: 20),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    taskBloc.add(FetchEmployeeTasksEvent());
+                                  },
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
+                      List<Tasks> tasks = <Tasks>[];
+                      
+                      if (state is TasksLoadedState) {
+                        tasks = state.tasks;
+                      } else if (state is TaskInitial) {
+                        return Scaffold(
+                          body: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      } else if (state is SuccessState) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          taskBloc.add(FetchEmployeeTasksEvent());
+                        });
+                        return Scaffold(
+                          body: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      
                       final tasksByStatus = taskBloc.groupTasksByStatus(tasks);
+
+                      if (tasks.isEmpty) {
+                        return Scaffold(
+                          backgroundColor: AppColor.primary1,
+                          body: SafeArea(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 20, top: 20, right: 20),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Hello $fullName!',
+                                        style: const TextStyle(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.task_alt,
+                                          size: 64,
+                                          color: AppColor.primary6,
+                                        ),
+                                        const SizedBox(height: 20),
+                                        const Text(
+                                          'No tasks assigned yet',
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColor.primary2,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 40),
+                                          child: Text(
+                                            'You don\'t have any tasks assigned to you.\nAsk your manager to assign tasks to you.',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary6,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 20),
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            taskBloc.add(FetchEmployeeTasksEvent());
+                                          },
+                                          child: const Text('Refresh'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
 
                       return DefaultTabController(
                         length: tasksByStatus.length,
@@ -176,20 +241,11 @@ class EmployeeDashboardScreen extends StatelessWidget {
                                         itemCount: statusTasks.length,
                                         itemBuilder: (context, index) {
                                           final task = statusTasks[index];
-                                          final statusColor = getStatusColor(
-                                            task.status ?? 'pending',
-                                          );
-                                          final priorityColor =
-                                              getPriorityColor(task.priority);
 
                                           return Padding(
                                             padding: const EdgeInsets.all(8.0),
                                             child: ProgressTaskItem(
-                                              title: task.title,
-                                              date: formatDate(task.dueDate),
-                                              statusIndicatorColor: priorityColor,
-                                              priorityText: task.priority ?? 'medium',
-                                              taskId: task.id ?? '',
+                                              task: task,
                                               onCommentTap: () {
                                                 CommentBottomSheet.show(
                                                   context,

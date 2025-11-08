@@ -24,3 +24,13 @@ class AddCommentEvent extends TaskEvent {
     required this.comment,
   });
 }
+
+class UpdateTaskStatusEvent extends TaskEvent {
+  final String taskId;
+  final String status;
+
+  UpdateTaskStatusEvent({
+    required this.taskId,
+    required this.status,
+  });
+}
