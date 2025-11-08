@@ -85,10 +85,10 @@ class CreateEditTask extends StatelessWidget {
       return;
             }
 
-            bloc.add(
-              CreateTaskEvent(
-                task: Tasks(
-                  id: taskid,
+    bloc.add(
+      CreateTaskEvent(
+        task: Tasks(
+          id: taskid != null && taskid.isNotEmpty ? taskid : null,
           title: title.trim(),
           description: description.trim(),
           status: 'pending',
@@ -96,11 +96,11 @@ class CreateEditTask extends StatelessWidget {
           dueDate: dueDate,
           createdBy: currentUserId,
           assignedTo: employeeId,
-                  createdAt: null,
-                  updatedAt: null,
-                  completedAt: null,
-                ),
-              ),
+          createdAt: null,
+          updatedAt: null,
+          completedAt: null,
+        ),
+      ),
     );
   }
 

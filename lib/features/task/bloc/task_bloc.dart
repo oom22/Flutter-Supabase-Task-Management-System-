@@ -47,14 +47,25 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           return;
         }
 
-        await supabaseIntegration.createTask(
-          title: event.task.title,
-          description: event.task.description,
-          priority: event.task.priority,
-          dueDate: event.task.dueDate.toIso8601String(),
-          createdBy: currentUserId,
-          assignedTo: event.task.assignedTo,
-        );
+        if (event.task.id != null && event.task.id!.isNotEmpty) {
+          await supabaseIntegration.updateTask(
+            taskId: event.task.id!,
+            title: event.task.title,
+            description: event.task.description,
+            priority: event.task.priority,
+            dueDate: event.task.dueDate.toIso8601String(),
+            assignedTo: event.task.assignedTo,
+          );
+        } else {
+          await supabaseIntegration.createTask(
+            title: event.task.title,
+            description: event.task.description,
+            priority: event.task.priority,
+            dueDate: event.task.dueDate.toIso8601String(),
+            createdBy: currentUserId,
+            assignedTo: event.task.assignedTo,
+          );
+        }
         emit(SuccessState());
       } catch (e) {
         emit(ErrorState(msg: e.toString()));

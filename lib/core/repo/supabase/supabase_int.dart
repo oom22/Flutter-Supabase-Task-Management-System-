@@ -110,6 +110,27 @@ class SupabaseIntegration {
     });
   }
 
+  Future<void> updateTask({
+    required String taskId,
+    required String title,
+    required String? description,
+    required String? priority,
+    required String dueDate,
+    required String assignedTo,
+  }) async {
+    await _supabase
+        .from('tasks')
+        .update({
+          'title': title,
+          'description': description,
+          'priority': priority,
+          'due_date': dueDate,
+          'assigned_to': assignedTo,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', taskId);
+  }
+
   String? getCurrentUserId() {
     return _supabase.auth.currentUser?.id;
   }
