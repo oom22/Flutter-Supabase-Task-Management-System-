@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_project/core/root/init_root.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
+import 'package:task_manager_project/features/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +17,7 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: Scaffold(body: SignUpScreen()));
+    return MaterialApp(home: Scaffold(body: SplashScreen()));
   }
 }
 
