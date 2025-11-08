@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:task_manager_project/core/models/profile/profile_model.dart';
 import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
 import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
 import 'package:task_manager_project/core/theme/app_color.dart';
@@ -8,6 +9,7 @@ import 'package:task_manager_project/core/utils/task_utils.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/comment_bottom_sheet.dart';
 import 'package:task_manager_project/features/employee/screens/widgets/comment_item.dart';
 import 'package:task_manager_project/features/task/bloc/task_bloc.dart';
+import 'package:task_manager_project/features/task/screens/create_edit_task.dart';
 
 class TaskDetailScreen extends StatelessWidget {
   final String taskId;
@@ -44,33 +46,57 @@ class TaskDetailScreen extends StatelessWidget {
         builder: (context) {
           final taskBloc = context.read<TaskBloc>();
 
-          return Scaffold(
-            backgroundColor: AppColor.primary1,
-            appBar: AppBar(
-              backgroundColor: AppColor.primary1,
-              elevation: 0,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              title: const Text(
-                'Task Details',
-                style: TextStyle(
-                  color: AppColor.primary2,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            body: FutureBuilder<Tasks>(
-              future: task != null
+          return FutureBuilder<Map<String, dynamic>>(
+            future: Future.wait([
+              supabaseIntegration.getCurrentUserProfile(),
+              task != null
                   ? Future.value(task!)
                   : supabaseIntegration.fetchTaskById(taskId).then((data) => TasksMapper.fromMap(data!)),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError || !snapshot.hasData) {
-                  return Center(
+            ]).then((results) => {
+              'profile': results[0],
+              'task': results[1],
+            }),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Scaffold(
+                  backgroundColor: AppColor.primary1,
+                  appBar: AppBar(
+                    backgroundColor: AppColor.primary1,
+                    elevation: 0,
+                    leading: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    title: const Text(
+                      'Task Details',
+                      style: TextStyle(
+                        color: AppColor.primary2,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  body: const Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (snapshot.hasError || !snapshot.hasData) {
+                return Scaffold(
+                  backgroundColor: AppColor.primary1,
+                  appBar: AppBar(
+                    backgroundColor: AppColor.primary1,
+                    elevation: 0,
+                    leading: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    title: const Text(
+                      'Task Details',
+                      style: TextStyle(
+                        color: AppColor.primary2,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  body: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -79,28 +105,107 @@ class TaskDetailScreen extends StatelessWidget {
                         const Text('Error loading task', style: TextStyle(fontSize: 18, color: AppColor.primary2)),
                       ],
                     ),
-                  );
-                }
+                  ),
+                );
+              }
 
-                final task = snapshot.data!;
-                final statusInfo = getNextStatusAndText(task.status);
-                final nextStatus = statusInfo['nextStatus']!;
-                final buttonText = statusInfo['buttonText']!;
-                final isActionable = nextStatus.isNotEmpty;
-                final priorityColor = TaskUtils.getPriorityColor(task.priority);
+              final task = snapshot.data!['task'] as Tasks;
+              final currentProfile = snapshot.data!['profile'] as Profile?;
+              final isManager = currentProfile?.role == 'manager';
+              final currentUserId = supabaseIntegration.getCurrentUserId();
+              final canEdit = isManager && currentUserId != null && task.createdBy == currentUserId;
+              final statusInfo = getNextStatusAndText(task.status);
+              final nextStatus = statusInfo['nextStatus']!;
+              final buttonText = statusInfo['buttonText']!;
+              final isActionable = nextStatus.isNotEmpty;
+              final priorityColor = TaskUtils.getPriorityColor(task.priority);
 
-                return BlocListener<TaskBloc, TaskState>(
+              return Scaffold(
+                backgroundColor: AppColor.primary1,
+                appBar: AppBar(
+                  backgroundColor: AppColor.primary1,
+                  elevation: 0,
+                  leading: IconButton(
+                    icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  title: const Text(
+                    'Task Details',
+                    style: TextStyle(
+                      color: AppColor.primary2,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  actions: [
+                    if (canEdit) ...[
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: AppColor.primary2),
+                        onPressed: () async {
+                          final result = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CreateEditTask(taskid: taskId),
+                            ),
+                          );
+                          if (result == true) {
+                            Navigator.of(context).pop(true);
+                          }
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text(
+                                'Delete Task',
+                                style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.primary2),
+                              ),
+                              content: Text(
+                                'Are you sure you want to cancel this task?',
+                                style: TextStyle(color: AppColor.primary2.withOpacity(0.8)),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(dialogContext).pop(),
+                                  child: const Text('Cancel', style: TextStyle(color: AppColor.primary2)),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                  onPressed: () {
+                                    Navigator.of(dialogContext).pop();
+                                    taskBloc.add(DeleteTaskEvent(taskId: taskId));
+                                  },
+                                  child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+                body: BlocListener<TaskBloc, TaskState>(
                   listener: (context, state) {
-                    if (state is SuccessState) {
-                      Navigator.of(context).pop();
+                    if (state is TaskDeletedState) {
+                      Navigator.of(context).pop(true);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Task status updated to: $nextStatus'),
-                          backgroundColor: AppColor.primary5,
+                        const SnackBar(
+                          content: Text('Task cancelled successfully'),
+                          backgroundColor: Colors.green,
                         ),
                       );
+                    } else if (state is TaskStatusUpdatedState) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Task status updated to: ${state.newStatus}'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                      Navigator.of(context).pop(true);
                     } else if (state is ErrorState) {
-                      Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Error: ${state.msg}'), backgroundColor: Colors.red),
                       );
@@ -161,7 +266,7 @@ class TaskDetailScreen extends StatelessWidget {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Assigned By',
+                                              'Created By',
                                               style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
                                             ),
                                             const SizedBox(height: 4),
@@ -184,7 +289,58 @@ class TaskDetailScreen extends StatelessWidget {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Assigned By',
+                                            'Created By',
+                                            style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            snapshot.data!,
+                                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColor.primary2),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              const Divider(height: 30),
+                              FutureBuilder<String?>(
+                                future: supabaseIntegration.getProfileById(task.assignedTo).then((profile) => profile?.fullName),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+                                    return Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(Icons.assignment_ind, color: primaryColor, size: 24),
+                                        const SizedBox(width: 15),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Assigned To',
+                                              style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  }
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Icon(Icons.assignment_ind, color: primaryColor, size: 24),
+                                      const SizedBox(width: 15),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Assigned To',
                                             style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
                                           ),
                                           const SizedBox(height: 4),
@@ -239,15 +395,16 @@ class TaskDetailScreen extends StatelessWidget {
                                     'Comments',
                                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.primary2),
                                   ),
-                                  ElevatedButton.icon(
-                                    onPressed: () => CommentBottomSheet.show(context, task.id ?? '', task.title),
-                                    icon: const Icon(Icons.add_comment, color: AppColor.primary3),
-                                    label: const Text('Add Comment', style: TextStyle(color: AppColor.primary3)),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColor.primary5,
-                                      padding: const EdgeInsets.all(12),
+                                  if (!isManager)
+                                    ElevatedButton.icon(
+                                      onPressed: () => CommentBottomSheet.show(context, task.id ?? '', task.title),
+                                      icon: const Icon(Icons.add_comment, color: AppColor.primary3),
+                                      label: const Text('Add Comment', style: TextStyle(color: AppColor.primary3)),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColor.primary5,
+                                        padding: const EdgeInsets.all(12),
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ),
                               const SizedBox(height: 15),
@@ -284,7 +441,7 @@ class TaskDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (isActionable)
+                      if (isActionable && !isManager)
                         BlocBuilder<TaskBloc, TaskState>(
                           builder: (context, state) {
                             final isLoading = state is LoadingTaskState;
@@ -341,9 +498,9 @@ class TaskDetailScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           );
         },
       ),

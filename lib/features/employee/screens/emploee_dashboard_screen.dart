@@ -253,6 +253,9 @@ class EmployeeDashboardScreen extends StatelessWidget {
                                                   task.title,
                                                 );
                                               },
+                                              onTaskUpdated: () {
+                                                taskBloc.add(FetchEmployeeTasksEvent());
+                                              },
                                             ),
                                           );
                                         },

@@ -16,13 +16,10 @@ class SupabaseIntegration {
   }
 
   signup(String email, String password, String fullName, String role) async {
-    await _supabase.auth.signUp(
+    final response = await _supabase.auth.signUp(
       email: email,
       password: password,
-      data: {
-        'full_name': fullName,
-        'role': role,
-      },
+      data: {'full_name': fullName, 'role': role},
     );
   }
 
@@ -37,6 +34,17 @@ class SupabaseIntegration {
         .from('tasks')
         .select()
         .eq('assigned_to', userId)
+        .neq('status', 'cancelled')
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchManagerTasks(String managerId) async {
+    final response = await _supabase
+        .from('tasks')
+        .select()
+        .eq('created_by', managerId)
+        .neq('status', 'cancelled')
         .order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(response);
   }
@@ -47,6 +55,34 @@ class SupabaseIntegration {
           .from('tasks')
           .select()
           .eq('id', taskId)
+          .maybeSingle();
+      return response;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchUpdatedTasks() async {
+    final currentId = _supabase.auth.currentUser?.id;
+    if (currentId == null) return ([]);
+    final rows = await _supabase
+        .from('tasks')
+        .select(
+          'id, title, status, updated_at, created_by, assigned_to',
+        )
+        .eq('created_by', currentId)
+        .not('updated_at', 'is', null)
+        .order('updated_at', ascending: false);
+
+    return rows;
+  }
+
+  Future<Map<String, dynamic>?> fetchEmployeeNameById(String employeeId) async {
+    try {
+      final response = await _supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', employeeId)
           .maybeSingle();
       return response;
     } catch (e) {
@@ -85,6 +121,27 @@ class SupabaseIntegration {
       'updated_at': null,
       'completed_at': null,
     });
+  }
+
+  Future<void> updateTask({
+    required String taskId,
+    required String title,
+    required String? description,
+    required String? priority,
+    required String dueDate,
+    required String assignedTo,
+  }) async {
+    await _supabase
+        .from('tasks')
+        .update({
+          'title': title,
+          'description': description,
+          'priority': priority,
+          'due_date': dueDate,
+          'assigned_to': assignedTo,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', taskId);
   }
 
   String? getCurrentUserId() {
@@ -149,8 +206,28 @@ class SupabaseIntegration {
         .update({
           'status': status,
           'updated_at': DateTime.now().toIso8601String(),
-          if (status == 'completed') 'completed_at': DateTime.now().toIso8601String(),
+          if (status == 'completed')
+            'completed_at': DateTime.now().toIso8601String(),
         })
         .eq('id', taskId);
+  }
+
+  Future<void> deleteTask(String taskId) async {
+    await _supabase
+        .from('tasks')
+        .update({
+          'status': 'cancelled',
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', taskId);
+  }
+
+  Future<List<Profile>> fetchAllEmployees() async {
+    final response = await _supabase
+        .from('profiles')
+        .select()
+        .eq('role', 'employee')
+        .order('full_name');
+    return response.map((item) => ProfileMapper.fromMap(item)).toList();
   }
 }

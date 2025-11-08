@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:meta/meta.dart';
 import 'package:task_manager_project/core/models/task_comment/task_comment_model.dart';
@@ -10,6 +11,8 @@ part 'task_state.dart';
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final SupabaseIntegration supabaseIntegration = GetIt.I<SupabaseIntegration>();
+  final TextEditingController titleController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
 
   Map<String, List<Tasks>> groupTasksByStatus(List<Tasks> tasks) {
     final grouped = <String, List<Tasks>>{
@@ -34,27 +37,56 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     return grouped;
   }
 
-  TaskBloc() : super(TaskInitial()) {
+  TaskBloc() : super(CreateTaskFormState()) {
     on<CreateTaskEvent>((event, emit) async {
       try {
+        emit(LoadingTaskState());
         final currentUserId = supabaseIntegration.getCurrentUserId();
         if (currentUserId == null) {
           emit(ErrorState(msg: 'User not authenticated'));
           return;
         }
 
-        await supabaseIntegration.createTask(
-          title: event.task.title,
-          description: event.task.description,
-          priority: event.task.priority,
-          dueDate: event.task.dueDate.toIso8601String(),
-          createdBy: currentUserId,
-          assignedTo: event.task.assignedTo,
-        );
+        if (event.task.id != null && event.task.id!.isNotEmpty) {
+          await supabaseIntegration.updateTask(
+            taskId: event.task.id!,
+            title: event.task.title,
+            description: event.task.description,
+            priority: event.task.priority,
+            dueDate: event.task.dueDate.toIso8601String(),
+            assignedTo: event.task.assignedTo,
+          );
+        } else {
+          await supabaseIntegration.createTask(
+            title: event.task.title,
+            description: event.task.description,
+            priority: event.task.priority,
+            dueDate: event.task.dueDate.toIso8601String(),
+            createdBy: currentUserId,
+            assignedTo: event.task.assignedTo,
+          );
+        }
         emit(SuccessState());
       } catch (e) {
         emit(ErrorState(msg: e.toString()));
       }
+    });
+
+    on<UpdateCreateTaskFormEvent>((event, emit) {
+      CreateTaskFormState currentState;
+      if (state is CreateTaskFormState) {
+        currentState = state as CreateTaskFormState;
+      } else {
+        currentState = CreateTaskFormState();
+      }
+      
+      emit(CreateTaskFormState(
+        title: event.title ?? currentState.title,
+        description: event.description ?? currentState.description,
+        priority: event.priority ?? currentState.priority,
+        employeeId: event.employeeId ?? currentState.employeeId,
+        dueDate: event.dueDate ?? currentState.dueDate,
+      ));
     });
 
     on<FetchEmployeeTasksEvent>((event, emit) async {
@@ -79,7 +111,37 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
     });
 
-    on<DeleteTaskEvent>((event, emit) {});
+    on<FetchManagerTasksEvent>((event, emit) async {
+      try {
+        emit(LoadingTaskState());
+
+        final currentUserId = supabaseIntegration.getCurrentUserId();
+        if (currentUserId == null) {
+          emit(ErrorState(msg: 'User not authenticated'));
+          return;
+        }
+
+        final response = await supabaseIntegration.fetchManagerTasks(currentUserId);
+
+        final tasksList = response
+            .map((item) => TasksMapper.fromMap(item))
+            .toList();
+
+        emit(TasksLoadedState(tasks: tasksList));
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
+
+    on<DeleteTaskEvent>((event, emit) async {
+      try {
+        emit(LoadingTaskState());
+        await supabaseIntegration.deleteTask(event.taskId);
+        emit(TaskDeletedState());
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
     on<EditTaskEvent>((event, emit) {});
 
     on<AddCommentEvent>((event, emit) async {
@@ -127,7 +189,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           taskId: event.taskId,
           status: event.status,
         );
-        emit(SuccessState());
+        emit(TaskStatusUpdatedState(newStatus: event.status));
       } catch (e) {
         emit(ErrorState(msg: e.toString()));
       }
