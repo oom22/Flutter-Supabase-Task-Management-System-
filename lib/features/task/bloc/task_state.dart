@@ -22,3 +22,9 @@ final class ErrorState extends TaskState {
 final class SuccessState extends TaskState {}
 
 final class AddingCommentState extends TaskState {}
+
+final class CommentsLoadedState extends TaskState {
+  final List<TasksComments> comments;
+
+  CommentsLoadedState({required this.comments});
+}

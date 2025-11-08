@@ -81,7 +81,7 @@ class CommentBottomSheetContentState
 
     return BlocListener<TaskBloc, TaskState>(
       listener: (context, state) {
-        if (state is SuccessState) {
+        if (state is CommentsLoadedState) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Comment added successfully'),

@@ -34,3 +34,9 @@ class UpdateTaskStatusEvent extends TaskEvent {
     required this.status,
   });
 }
+
+class FetchTaskCommentsEvent extends TaskEvent {
+  final String taskId;
+
+  FetchTaskCommentsEvent({required this.taskId});
+}

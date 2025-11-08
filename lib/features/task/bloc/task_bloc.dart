@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:meta/meta.dart';
+import 'package:task_manager_project/core/models/task_comment/task_comment_model.dart';
 import 'package:task_manager_project/core/models/tasks/tasks_model.dart';
 import 'package:task_manager_project/core/repo/supabase/supabase_int.dart';
 
@@ -94,7 +95,26 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           taskId: event.taskId,
           comment: event.comment,
         );
-        emit(SuccessState());
+        
+        final commentsResponse = await supabaseIntegration.fetchTaskComments(event.taskId);
+        final commentsList = commentsResponse
+            .map((item) => TasksCommentsMapper.fromMap(item))
+            .toList();
+        
+        emit(CommentsLoadedState(comments: commentsList));
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
+
+    on<FetchTaskCommentsEvent>((event, emit) async {
+      try {
+        emit(LoadingTaskState());
+        final response = await supabaseIntegration.fetchTaskComments(event.taskId);
+        final commentsList = response
+            .map((item) => TasksCommentsMapper.fromMap(item))
+            .toList();
+        emit(CommentsLoadedState(comments: commentsList));
       } catch (e) {
         emit(ErrorState(msg: e.toString()));
       }

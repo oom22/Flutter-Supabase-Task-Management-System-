@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_manager_project/core/models/profile/profile_model.dart';
+import 'package:task_manager_project/core/models/task_comment/task_comment_model.dart';
 
 class SupabaseIntegration {
   late SupabaseClient _supabase;
@@ -128,6 +129,15 @@ class SupabaseIntegration {
       'user_id': currentUserId,
       'comment': comment,
     });
+  }
+
+  Future<List<Map<String, dynamic>>> fetchTaskComments(String taskId) async {
+    final response = await _supabase
+        .from('task_comments')
+        .select()
+        .eq('task_id', taskId)
+        .order('created_at');
+    return List<Map<String, dynamic>>.from(response);
   }
 
   Future<void> updateTaskStatus({
