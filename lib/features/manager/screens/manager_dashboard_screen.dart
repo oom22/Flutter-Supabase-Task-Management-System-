@@ -963,9 +963,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                                           padding: const EdgeInsets.all(8.0),
                                           child: ProgressTaskItem(
                                             task: task,
-                                            onCommentTap: () {
-                                              // TODO: Show comments for manager
-                                            },
+
                                             onTaskUpdated: () {
                                               taskBloc.add(
                                                 FetchManagerTasksEvent(),

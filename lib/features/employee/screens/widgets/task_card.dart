@@ -6,15 +6,9 @@ import 'package:task_manager_project/features/employee/screens/task_detail_scree
 
 class ProgressTaskItem extends StatelessWidget {
   final Tasks task;
-  final VoidCallback? onCommentTap;
   final VoidCallback? onTaskUpdated;
 
-  const ProgressTaskItem({
-    required this.task,
-    super.key,
-    this.onCommentTap,
-    this.onTaskUpdated,
-  });
+  const ProgressTaskItem({required this.task, super.key, this.onTaskUpdated});
 
   @override
   Widget build(BuildContext context) {
@@ -46,10 +40,8 @@ class ProgressTaskItem extends StatelessWidget {
             onTap: () async {
               final result = await Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => TaskDetailScreen(
-                    taskId: task.id ?? '',
-                    task: task,
-                  ),
+                  builder: (context) =>
+                      TaskDetailScreen(taskId: task.id ?? '', task: task),
                 ),
               );
               if (result == true && onTaskUpdated != null) {
@@ -104,8 +96,12 @@ class ProgressTaskItem extends StatelessWidget {
                                 formattedDate,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: isOverdue ? Colors.red : AppColor.primary6,
-                                  fontWeight: isOverdue ? FontWeight.bold : FontWeight.normal,
+                                  color: isOverdue
+                                      ? Colors.red
+                                      : AppColor.primary6,
+                                  fontWeight: isOverdue
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
                                 ),
                               ),
                             ],
@@ -147,7 +143,11 @@ class ProgressTaskItem extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.error_outline, color: Colors.red, size: 16),
+                              const Icon(
+                                Icons.error_outline,
+                                color: Colors.red,
+                                size: 16,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 'Overdue',
@@ -165,22 +165,6 @@ class ProgressTaskItem extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-
-          Positioned(
-            top: -8,
-            right: -10,
-            child: GestureDetector(
-              onTap: onCommentTap,
-              child: Padding(
-                padding: const EdgeInsets.all(5.0),
-                child: Icon(
-                  Icons.comment_outlined,
-                  color: AppColor.primary5,
-                  size: 24,
-                ),
-              ),
             ),
           ),
         ],
