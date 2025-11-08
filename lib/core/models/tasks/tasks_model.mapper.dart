@@ -21,7 +21,7 @@ class TasksMapper extends ClassMapperBase<Tasks> {
   @override
   final String id = 'Tasks';
 
-  static String _$id(Tasks v) => v.id;
+  static String? _$id(Tasks v) => v.id;
   static const Field<Tasks, String> _f$id = Field('id', _$id);
   static String _$title(Tasks v) => v.title;
   static const Field<Tasks, String> _f$title = Field('title', _$title);
@@ -172,7 +172,7 @@ class _TasksCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Tasks, $Out>
   late final ClassMapperBase<Tasks> $mapper = TasksMapper.ensureInitialized();
   @override
   $R call({
-    String? id,
+    Object? id = $none,
     String? title,
     Object? description = $none,
     Object? status = $none,
@@ -185,7 +185,7 @@ class _TasksCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Tasks, $Out>
     Object? completedAt = $none,
   }) => $apply(
     FieldCopyWithData({
-      if (id != null) #id: id,
+      if (id != $none) #id: id,
       if (title != null) #title: title,
       if (description != $none) #description: description,
       if (status != $none) #status: status,
