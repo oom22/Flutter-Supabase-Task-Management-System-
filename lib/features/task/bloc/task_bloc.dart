@@ -10,6 +10,8 @@ part 'task_state.dart';
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final SupabaseIntegration supabaseIntegration = GetIt.I<SupabaseIntegration>();
+  final TextEditingController titleController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
 
   Map<String, List<Tasks>> groupTasksByStatus(List<Tasks> tasks) {
     final grouped = <String, List<Tasks>>{
@@ -34,9 +36,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     return grouped;
   }
 
-  TaskBloc() : super(TaskInitial()) {
+  TaskBloc() : super(CreateTaskFormState()) {
     on<CreateTaskEvent>((event, emit) async {
       try {
+        emit(LoadingTaskState());
         final currentUserId = supabaseIntegration.getCurrentUserId();
         if (currentUserId == null) {
           emit(ErrorState(msg: 'User not authenticated'));
@@ -57,6 +60,23 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
     });
 
+    on<UpdateCreateTaskFormEvent>((event, emit) {
+      CreateTaskFormState currentState;
+      if (state is CreateTaskFormState) {
+        currentState = state as CreateTaskFormState;
+      } else {
+        currentState = CreateTaskFormState();
+      }
+      
+      emit(CreateTaskFormState(
+        title: event.title ?? currentState.title,
+        description: event.description ?? currentState.description,
+        priority: event.priority ?? currentState.priority,
+        employeeId: event.employeeId ?? currentState.employeeId,
+        dueDate: event.dueDate ?? currentState.dueDate,
+      ));
+    });
+
     on<FetchEmployeeTasksEvent>((event, emit) async {
       try {
         emit(LoadingTaskState());
@@ -68,6 +88,28 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         }
 
         final response = await supabaseIntegration.fetchEmployeeTasks(currentUserId);
+
+        final tasksList = response
+            .map((item) => TasksMapper.fromMap(item))
+            .toList();
+
+        emit(TasksLoadedState(tasks: tasksList));
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
+
+    on<FetchManagerTasksEvent>((event, emit) async {
+      try {
+        emit(LoadingTaskState());
+
+        final currentUserId = supabaseIntegration.getCurrentUserId();
+        if (currentUserId == null) {
+          emit(ErrorState(msg: 'User not authenticated'));
+          return;
+        }
+
+        final response = await supabaseIntegration.fetchManagerTasks(currentUserId);
 
         final tasksList = response
             .map((item) => TasksMapper.fromMap(item))

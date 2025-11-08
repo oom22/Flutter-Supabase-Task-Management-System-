@@ -16,7 +16,7 @@ class SupabaseIntegration {
   }
 
   signup(String email, String password, String fullName, String role) async {
-    await _supabase.auth.signUp(
+    final response = await _supabase.auth.signUp(
       email: email,
       password: password,
       data: {
@@ -37,6 +37,15 @@ class SupabaseIntegration {
         .from('tasks')
         .select()
         .eq('assigned_to', userId)
+        .order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchManagerTasks(String managerId) async {
+    final response = await _supabase
+        .from('tasks')
+        .select()
+        .eq('created_by', managerId)
         .order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(response);
   }
@@ -152,5 +161,14 @@ class SupabaseIntegration {
           if (status == 'completed') 'completed_at': DateTime.now().toIso8601String(),
         })
         .eq('id', taskId);
+  }
+
+  Future<List<Profile>> fetchAllEmployees() async {
+    final response = await _supabase
+        .from('profiles')
+        .select()
+        .eq('role', 'employee')
+        .order('full_name');
+    return response.map((item) => ProfileMapper.fromMap(item)).toList();
   }
 }

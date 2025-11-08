@@ -29,11 +29,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       try {
         emit(AuthLoading());
 
+        final role = isManager ? 'manager' : 'employee';
         await GetIt.I<SupabaseIntegration>().signup(
           emailController.text,
           passwordController.text,
           fullNameController.text,
-          isManager ? 'manager' : 'employee',
+          role,
         );
 
         emailController.clear();

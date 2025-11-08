@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_project/features/auth/bloc/auth_bloc.dart';
 import 'package:task_manager_project/features/auth/screens/sign_up.dart';
 import 'package:task_manager_project/features/employee/screens/emploee_dashboard_screen.dart';
+import 'package:task_manager_project/features/manager/screens/manager_dashboard_screen.dart';
 
 class LoginInScreen extends StatelessWidget {
   const LoginInScreen({super.key});
@@ -19,15 +20,31 @@ class LoginInScreen extends StatelessWidget {
             body: BlocListener<AuthBloc, AuthState>(
               listener: (context, state) {
                 if (state is SucsessSignin) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BlocProvider.value(
-                        value: bloc,
-                        child: EmployeeDashboardScreen(),
-                      ),
-                    ),
-                  );
+                  bloc.supabaseIntegration.getCurrentUserProfile().then((profile) {
+                    if (profile != null) {
+                      if (profile.role == 'manager') {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BlocProvider.value(
+                              value: bloc,
+                              child: const ManagerDashboardScreen(),
+                            ),
+                          ),
+                        );
+                      } else {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BlocProvider.value(
+                              value: bloc,
+                              child: const EmployeeDashboardScreen(),
+                            ),
+                          ),
+                        );
+                      }
+                    }
+                  });
                 } else if (state is AuthError) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

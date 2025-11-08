@@ -11,6 +11,8 @@ class CreateTaskEvent extends TaskEvent {
 
 class FetchEmployeeTasksEvent extends TaskEvent {}
 
+class FetchManagerTasksEvent extends TaskEvent {}
+
 class DeleteTaskEvent extends TaskEvent {}
 
 class EditTaskEvent extends TaskEvent {}
@@ -39,4 +41,20 @@ class FetchTaskCommentsEvent extends TaskEvent {
   final String taskId;
 
   FetchTaskCommentsEvent({required this.taskId});
+}
+
+class UpdateCreateTaskFormEvent extends TaskEvent {
+  final String? title;
+  final String? description;
+  final String? priority;
+  final String? employeeId;
+  final DateTime? dueDate;
+
+  UpdateCreateTaskFormEvent({
+    this.title,
+    this.description,
+    this.priority,
+    this.employeeId,
+    this.dueDate,
+  });
 }

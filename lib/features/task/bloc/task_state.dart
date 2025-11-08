@@ -28,3 +28,19 @@ final class CommentsLoadedState extends TaskState {
 
   CommentsLoadedState({required this.comments});
 }
+
+final class CreateTaskFormState extends TaskState {
+  final String title;
+  final String description;
+  final String priority;
+  final String? employeeId;
+  final DateTime? dueDate;
+
+  CreateTaskFormState({
+    this.title = '',
+    this.description = '',
+    this.priority = 'medium',
+    this.employeeId,
+    this.dueDate,
+  });
+}
