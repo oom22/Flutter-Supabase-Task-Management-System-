@@ -22,7 +22,7 @@ class LoginInScreen extends StatelessWidget {
                 if (state is SucsessSignin) {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => CreateEditTask()),
+                    MaterialPageRoute(builder: (context) => HomeScreen()),
                   );
                 } else if (state is AuthError) {
                   ScaffoldMessenger.of(context).showSnackBar(
