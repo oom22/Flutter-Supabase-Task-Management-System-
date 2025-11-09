@@ -24,6 +24,12 @@ class LoginInScreen extends StatelessWidget {
             body: BlocListener<AuthBloc, AuthState>(
               listener: (context, state) {
                 if (state is SucsessSignin) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('You have been logged in successfully!'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
                   bloc.supabaseIntegration.getCurrentUserProfile().then((
                     profile,
                   ) {
@@ -112,8 +118,9 @@ class LoginInScreen extends StatelessWidget {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter your email';
                                     }
-                                    if (!value.contains('@')) {
-                                      return 'Please enter a valid email';
+                                    if (!value.contains('@') ||
+                                        value.endsWith('@')) {
+                                      return 'Please enter a valid email (example:user@example.com)';
                                     }
                                     return null;
                                   },

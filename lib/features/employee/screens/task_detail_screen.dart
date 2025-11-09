@@ -17,16 +17,15 @@ class TaskDetailScreen extends StatelessWidget {
 
   static const Color primaryColor = AppColor.primary2;
 
-  const TaskDetailScreen({
-    required this.taskId,
-    this.task,
-    super.key,
-  });
+  const TaskDetailScreen({required this.taskId, this.task, super.key});
 
   Map<String, String> getNextStatusAndText(String? currentStatus) {
     switch (currentStatus) {
       case 'pending':
-        return {'nextStatus': 'in_progress', 'buttonText': 'Mark as In-progress'};
+        return {
+          'nextStatus': 'in_progress',
+          'buttonText': 'Mark as In-progress',
+        };
       case 'in_progress':
         return {'nextStatus': 'completed', 'buttonText': 'Mark as Completed'};
       case 'completed':
@@ -51,11 +50,10 @@ class TaskDetailScreen extends StatelessWidget {
               supabaseIntegration.getCurrentUserProfile(),
               task != null
                   ? Future.value(task!)
-                  : supabaseIntegration.fetchTaskById(taskId).then((data) => TasksMapper.fromMap(data!)),
-            ]).then((results) => {
-              'profile': results[0],
-              'task': results[1],
-            }),
+                  : supabaseIntegration
+                        .fetchTaskById(taskId)
+                        .then((data) => TasksMapper.fromMap(data!)),
+            ]).then((results) => {'profile': results[0], 'task': results[1]}),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Scaffold(
@@ -64,7 +62,10 @@ class TaskDetailScreen extends StatelessWidget {
                     backgroundColor: AppColor.primary1,
                     elevation: 0,
                     leading: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: AppColor.primary2,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     title: const Text(
@@ -85,7 +86,10 @@ class TaskDetailScreen extends StatelessWidget {
                     backgroundColor: AppColor.primary1,
                     elevation: 0,
                     leading: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: AppColor.primary2,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     title: const Text(
@@ -100,9 +104,19 @@ class TaskDetailScreen extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.error_outline, size: 64, color: AppColor.primary6),
+                        const Icon(
+                          Icons.error_outline,
+                          size: 64,
+                          color: AppColor.primary6,
+                        ),
                         const SizedBox(height: 20),
-                        const Text('Error loading task', style: TextStyle(fontSize: 18, color: AppColor.primary2)),
+                        const Text(
+                          'Error loading task',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: AppColor.primary2,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -113,7 +127,10 @@ class TaskDetailScreen extends StatelessWidget {
               final currentProfile = snapshot.data!['profile'] as Profile?;
               final isManager = currentProfile?.role == 'manager';
               final currentUserId = supabaseIntegration.getCurrentUserId();
-              final canEdit = isManager && currentUserId != null && task.createdBy == currentUserId;
+              final canEdit =
+                  isManager &&
+                  currentUserId != null &&
+                  task.createdBy == currentUserId;
               final statusInfo = getNextStatusAndText(task.status);
               final nextStatus = statusInfo['nextStatus']!;
               final buttonText = statusInfo['buttonText']!;
@@ -126,7 +143,10 @@ class TaskDetailScreen extends StatelessWidget {
                   backgroundColor: AppColor.primary1,
                   elevation: 0,
                   leading: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: AppColor.primary2),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: AppColor.primary2,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   title: const Text(
@@ -144,7 +164,8 @@ class TaskDetailScreen extends StatelessWidget {
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => CreateEditTask(taskid: taskId),
+                              builder: (context) =>
+                                  CreateEditTask(taskid: taskId),
                             ),
                           );
                           if (result == true) {
@@ -160,24 +181,40 @@ class TaskDetailScreen extends StatelessWidget {
                             builder: (dialogContext) => AlertDialog(
                               title: const Text(
                                 'Delete Task',
-                                style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColor.primary2,
+                                ),
                               ),
                               content: Text(
                                 'Are you sure you want to cancel this task?',
-                                style: TextStyle(color: AppColor.primary2.withOpacity(0.8)),
+                                style: TextStyle(
+                                  color: AppColor.primary2.withOpacity(0.8),
+                                ),
                               ),
                               actions: [
                                 TextButton(
-                                  onPressed: () => Navigator.of(dialogContext).pop(),
-                                  child: const Text('Cancel', style: TextStyle(color: AppColor.primary2)),
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: const Text(
+                                    'Cancel',
+                                    style: TextStyle(color: AppColor.primary2),
+                                  ),
                                 ),
                                 ElevatedButton(
-                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                  ),
                                   onPressed: () {
                                     Navigator.of(dialogContext).pop();
-                                    taskBloc.add(DeleteTaskEvent(taskId: taskId));
+                                    taskBloc.add(
+                                      DeleteTaskEvent(taskId: taskId),
+                                    );
                                   },
-                                  child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                                  child: const Text(
+                                    'Delete',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
                                 ),
                               ],
                             ),
@@ -200,14 +237,19 @@ class TaskDetailScreen extends StatelessWidget {
                     } else if (state is TaskStatusUpdatedState) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Task status updated to: ${state.newStatus}'),
+                          content: Text(
+                            'Task status updated to: ${state.newStatus}',
+                          ),
                           backgroundColor: Colors.green,
                         ),
                       );
                       Navigator.of(context).pop(true);
                     } else if (state is ErrorState) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Error: ${state.msg}'), backgroundColor: Colors.red),
+                        SnackBar(
+                          content: Text('Error: ${state.msg}'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
                     }
                   },
@@ -221,7 +263,11 @@ class TaskDetailScreen extends StatelessWidget {
                             children: [
                               Text(
                                 task.title,
-                                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColor.primary2,
+                                ),
                               ),
                               const SizedBox(height: 15),
                               Row(
@@ -229,12 +275,25 @@ class TaskDetailScreen extends StatelessWidget {
                                   Container(
                                     padding: const EdgeInsets.all(15),
                                     decoration: BoxDecoration(
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColor.primary5.withOpacity(
+                                            0.2,
+                                          ),
+                                          blurRadius: 5,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
                                       color: AppColor.primary3,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Text(
                                       'Status: ${task.status}',
-                                      style: const TextStyle(color: AppColor.primary2, fontWeight: FontWeight.w600, fontSize: 13),
+                                      style: const TextStyle(
+                                        color: AppColor.primary2,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -243,37 +302,60 @@ class TaskDetailScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: priorityColor.withOpacity(0.1),
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: priorityColor.withOpacity(0.5), width: 1),
+                                      border: Border.all(
+                                        color: priorityColor.withOpacity(0.5),
+                                        width: 1,
+                                      ),
                                     ),
                                     child: Text(
                                       'Priority: ${task.priority}',
-                                      style: TextStyle(color: priorityColor, fontWeight: FontWeight.w600, fontSize: 13),
+                                      style: TextStyle(
+                                        color: priorityColor,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 25),
                               FutureBuilder<String?>(
-                                future: supabaseIntegration.getProfileById(task.createdBy).then((profile) => profile?.fullName),
+                                future: supabaseIntegration
+                                    .getProfileById(task.createdBy)
+                                    .then((profile) => profile?.fullName),
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.waiting ||
+                                      !snapshot.hasData) {
                                     return Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        const Icon(Icons.person_outline, color: primaryColor, size: 24),
+                                        const Icon(
+                                          Icons.person_outline,
+                                          color: primaryColor,
+                                          size: 24,
+                                        ),
                                         const SizedBox(width: 15),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'Created By',
-                                              style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColor.primary2
+                                                    .withOpacity(0.6),
+                                              ),
                                             ),
                                             const SizedBox(height: 4),
                                             const SizedBox(
                                               width: 16,
                                               height: 16,
-                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -281,21 +363,35 @@ class TaskDetailScreen extends StatelessWidget {
                                     );
                                   }
                                   return Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(Icons.person_outline, color: primaryColor, size: 24),
+                                      const Icon(
+                                        Icons.person_outline,
+                                        color: primaryColor,
+                                        size: 24,
+                                      ),
                                       const SizedBox(width: 15),
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             'Created By',
-                                            style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary2
+                                                  .withOpacity(0.6),
+                                            ),
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
                                             snapshot.data!,
-                                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColor.primary2),
+                                            style: const TextStyle(
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColor.primary2,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -305,26 +401,42 @@ class TaskDetailScreen extends StatelessWidget {
                               ),
                               const Divider(height: 30),
                               FutureBuilder<String?>(
-                                future: supabaseIntegration.getProfileById(task.assignedTo).then((profile) => profile?.fullName),
+                                future: supabaseIntegration
+                                    .getProfileById(task.assignedTo)
+                                    .then((profile) => profile?.fullName),
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.waiting ||
+                                      !snapshot.hasData) {
                                     return Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        const Icon(Icons.assignment_ind, color: primaryColor, size: 24),
+                                        const Icon(
+                                          Icons.assignment_ind,
+                                          color: primaryColor,
+                                          size: 24,
+                                        ),
                                         const SizedBox(width: 15),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'Assigned To',
-                                              style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColor.primary2
+                                                    .withOpacity(0.6),
+                                              ),
                                             ),
                                             const SizedBox(height: 4),
                                             const SizedBox(
                                               width: 16,
                                               height: 16,
-                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -332,21 +444,35 @@ class TaskDetailScreen extends StatelessWidget {
                                     );
                                   }
                                   return Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(Icons.assignment_ind, color: primaryColor, size: 24),
+                                      const Icon(
+                                        Icons.assignment_ind,
+                                        color: primaryColor,
+                                        size: 24,
+                                      ),
                                       const SizedBox(width: 15),
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             'Assigned To',
-                                            style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColor.primary2
+                                                  .withOpacity(0.6),
+                                            ),
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
                                             snapshot.data!,
-                                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColor.primary2),
+                                            style: const TextStyle(
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColor.primary2,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -358,19 +484,33 @@ class TaskDetailScreen extends StatelessWidget {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(Icons.calendar_today_outlined, color: primaryColor, size: 24),
+                                  const Icon(
+                                    Icons.calendar_today_outlined,
+                                    color: primaryColor,
+                                    size: 24,
+                                  ),
                                   const SizedBox(width: 15),
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Due Date',
-                                        style: TextStyle(fontSize: 14, color: AppColor.primary2.withOpacity(0.6)),
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: AppColor.primary2.withOpacity(
+                                            0.6,
+                                          ),
+                                        ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         TaskUtils.formatDate(task.dueDate),
-                                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColor.primary2),
+                                        style: const TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColor.primary2,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -379,27 +519,52 @@ class TaskDetailScreen extends StatelessWidget {
                               const Divider(height: 30),
                               const Text(
                                 'Description:',
-                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColor.primary2,
+                                ),
                               ),
                               const SizedBox(height: 10),
                               Text(
                                 task.description ?? 'No description',
-                                style: TextStyle(fontSize: 16, height: 1.5, color: AppColor.primary2.withOpacity(0.8)),
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  height: 1.5,
+                                  color: AppColor.primary2.withOpacity(0.8),
+                                ),
                               ),
                               const SizedBox(height: 30),
                               const Divider(height: 30),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   const Text(
                                     'Comments',
-                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColor.primary2,
+                                    ),
                                   ),
                                   if (!isManager)
                                     ElevatedButton.icon(
-                                      onPressed: () => CommentBottomSheet.show(context, task.id ?? '', task.title),
-                                      icon: const Icon(Icons.add_comment, color: AppColor.primary3),
-                                      label: const Text('Add Comment', style: TextStyle(color: AppColor.primary3)),
+                                      onPressed: () => CommentBottomSheet.show(
+                                        context,
+                                        task.id ?? '',
+                                        task.title,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.add_comment,
+                                        color: AppColor.primary3,
+                                      ),
+                                      label: const Text(
+                                        'Add Comment',
+                                        style: TextStyle(
+                                          color: AppColor.primary3,
+                                        ),
+                                      ),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: AppColor.primary5,
                                         padding: const EdgeInsets.all(12),
@@ -409,29 +574,44 @@ class TaskDetailScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 15),
                               FutureBuilder<List<Map<String, dynamic>>>(
-                                future: supabaseIntegration.fetchTaskComments(task.id ?? ''),
+                                future: supabaseIntegration.fetchTaskComments(
+                                  task.id ?? '',
+                                ),
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                  if (snapshot.connectionState ==
+                                      ConnectionState.waiting) {
                                     return const Padding(
                                       padding: EdgeInsets.all(20.0),
-                                      child: Center(child: CircularProgressIndicator()),
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
                                     );
                                   }
-                                  if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                                  if (snapshot.hasError ||
+                                      !snapshot.hasData ||
+                                      snapshot.data!.isEmpty) {
                                     return Padding(
                                       padding: const EdgeInsets.all(20.0),
                                       child: Text(
                                         'No comments yet.',
-                                        style: TextStyle(color: AppColor.primary2.withOpacity(0.6), fontSize: 14),
+                                        style: TextStyle(
+                                          color: AppColor.primary2.withOpacity(
+                                            0.6,
+                                          ),
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     );
                                   }
                                   return ListView.builder(
                                     shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
                                     itemCount: snapshot.data!.length,
                                     itemBuilder: (context, index) {
-                                      return CommentItem(commentData: snapshot.data![index]);
+                                      return CommentItem(
+                                        commentData: snapshot.data![index],
+                                      );
                                     },
                                   );
                                 },
@@ -456,24 +636,52 @@ class TaskDetailScreen extends StatelessWidget {
                                           builder: (dialogContext) => AlertDialog(
                                             title: const Text(
                                               'Confirm the status change',
-                                              style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.primary2),
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColor.primary2,
+                                              ),
                                             ),
                                             content: Text(
                                               'Are you sure you want to change the task status to "$nextStatus"?',
-                                              style: TextStyle(color: AppColor.primary2.withOpacity(0.8)),
+                                              style: TextStyle(
+                                                color: AppColor.primary2
+                                                    .withOpacity(0.8),
+                                              ),
                                             ),
                                             actions: [
                                               TextButton(
-                                                onPressed: () => Navigator.of(dialogContext).pop(),
-                                                child: const Text('Cancel', style: TextStyle(color: AppColor.primary2)),
+                                                onPressed: () => Navigator.of(
+                                                  dialogContext,
+                                                ).pop(),
+                                                child: const Text(
+                                                  'Cancel',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary2,
+                                                  ),
+                                                ),
                                               ),
                                               ElevatedButton(
-                                                style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary5),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColor.primary5,
+                                                ),
                                                 onPressed: () {
-                                                  Navigator.of(dialogContext).pop();
-                                                  taskBloc.add(UpdateTaskStatusEvent(taskId: task.id ?? '', status: nextStatus));
+                                                  Navigator.of(
+                                                    dialogContext,
+                                                  ).pop();
+                                                  taskBloc.add(
+                                                    UpdateTaskStatusEvent(
+                                                      taskId: task.id ?? '',
+                                                      status: nextStatus,
+                                                    ),
+                                                  );
                                                 },
-                                                child: const Text('Confirm', style: TextStyle(color: AppColor.primary3)),
+                                                child: const Text(
+                                                  'Confirm',
+                                                  style: TextStyle(
+                                                    color: AppColor.primary3,
+                                                  ),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -482,16 +690,28 @@ class TaskDetailScreen extends StatelessWidget {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColor.primary5,
                                   padding: const EdgeInsets.all(15),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                   elevation: 5,
                                 ),
                                 child: isLoading
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColor.primary3),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColor.primary3,
+                                        ),
                                       )
-                                    : Text(buttonText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColor.primary3)),
+                                    : Text(
+                                        buttonText,
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColor.primary3,
+                                        ),
+                                      ),
                               ),
                             );
                           },

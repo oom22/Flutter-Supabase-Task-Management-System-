@@ -42,7 +42,16 @@ class CreateEditTask extends StatelessWidget {
     }
   }
 
-  void submitTask(BuildContext context, TaskBloc bloc, String? taskid, String title, String description, String priority, String? employeeId, DateTime? dueDate) {
+  void submitTask(
+    BuildContext context,
+    TaskBloc bloc,
+    String? taskid,
+    String title,
+    String description,
+    String priority,
+    String? employeeId,
+    DateTime? dueDate,
+  ) {
     if (title.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -83,7 +92,7 @@ class CreateEditTask extends StatelessWidget {
         ),
       );
       return;
-            }
+    }
 
     bloc.add(
       CreateTaskEvent(
@@ -117,7 +126,7 @@ class CreateEditTask extends StatelessWidget {
           if (state is SuccessState) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Task saved successfully'),
+                content: Text('Task Update successfully'),
                 backgroundColor: Colors.green,
               ),
             );
@@ -155,7 +164,17 @@ class _EditTaskContent extends StatelessWidget {
   final String taskid;
   final Future<Map<String, dynamic>?> Function(String) loadTask;
   final Future<void> Function(BuildContext, TaskBloc) pickDate;
-  final void Function(BuildContext, TaskBloc, String?, String, String, String, String?, DateTime?) submitTask;
+  final void Function(
+    BuildContext,
+    TaskBloc,
+    String?,
+    String,
+    String,
+    String,
+    String?,
+    DateTime?,
+  )
+  submitTask;
   final List<String> priorityOptions;
   final Future<List<Profile>> employeesFuture;
 
@@ -229,7 +248,7 @@ class _EditTaskContent extends StatelessWidget {
         final description = taskData['description']?.toString() ?? '';
         final priority = taskData['priority']?.toString() ?? 'medium';
         final employeeId = taskData['assigned_to']?.toString();
-        
+
         DateTime? dueDate;
         final due = taskData['due_date'];
         if (due != null) {
@@ -240,18 +259,23 @@ class _EditTaskContent extends StatelessWidget {
         bloc.descriptionController.text = description;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          bloc.add(UpdateCreateTaskFormEvent(
-            title: title,
-            description: description,
-            priority: priority,
-            employeeId: employeeId,
-            dueDate: dueDate,
-          ));
+          bloc.add(
+            UpdateCreateTaskFormEvent(
+              title: title,
+              description: description,
+              priority: priority,
+              employeeId: employeeId,
+              dueDate: dueDate,
+            ),
+          );
         });
 
         return BlocBuilder<TaskBloc, TaskState>(
           buildWhen: (previous, current) {
-            if (current is CreateTaskFormState || current is LoadingTaskState || current is SuccessState || current is ErrorState) {
+            if (current is CreateTaskFormState ||
+                current is LoadingTaskState ||
+                current is SuccessState ||
+                current is ErrorState) {
               return true;
             }
             return false;
@@ -297,7 +321,10 @@ class _EditTaskContent extends StatelessWidget {
                       controller: bloc.titleController,
                       decoration: InputDecoration(
                         labelText: 'Title',
-                        prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
+                        prefixIcon: const Icon(
+                          Icons.title,
+                          color: AppColor.primary2,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -314,7 +341,10 @@ class _EditTaskContent extends StatelessWidget {
                       maxLines: 4,
                       decoration: InputDecoration(
                         labelText: 'Description',
-                        prefixIcon: const Icon(Icons.description, color: AppColor.primary2),
+                        prefixIcon: const Icon(
+                          Icons.description,
+                          color: AppColor.primary2,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -327,10 +357,15 @@ class _EditTaskContent extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     DropdownButtonFormField<String>(
-                      value: formState.priority.isEmpty ? 'medium' : formState.priority,
+                      value: formState.priority.isEmpty
+                          ? 'medium'
+                          : formState.priority,
                       decoration: InputDecoration(
                         labelText: 'Priority',
-                        prefixIcon: const Icon(Icons.priority_high, color: AppColor.primary2),
+                        prefixIcon: const Icon(
+                          Icons.priority_high,
+                          color: AppColor.primary2,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -357,13 +392,19 @@ class _EditTaskContent extends StatelessWidget {
                           key: ValueKey('date_${formState.dueDate ?? dueDate}'),
                           controller: TextEditingController(
                             text: (formState.dueDate ?? dueDate) != null
-                                ? (formState.dueDate ?? dueDate)!.toIso8601String().split('T').first
+                                ? (formState.dueDate ?? dueDate)!
+                                      .toIso8601String()
+                                      .split('T')
+                                      .first
                                 : '',
                           ),
                           decoration: InputDecoration(
                             labelText: 'Due Date',
                             hintText: 'YYYY-MM-DD',
-                            prefixIcon: const Icon(Icons.calendar_today, color: AppColor.primary2),
+                            prefixIcon: const Icon(
+                              Icons.calendar_today,
+                              color: AppColor.primary2,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -377,13 +418,20 @@ class _EditTaskContent extends StatelessWidget {
                     FutureBuilder<List<Profile>>(
                       future: employeesFuture,
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: CircularProgressIndicator());
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
                         }
 
-                        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                        if (snapshot.hasError ||
+                            !snapshot.hasData ||
+                            snapshot.data!.isEmpty) {
                           return Text(
-                            snapshot.hasError ? 'Error loading employees' : 'No employees available',
+                            snapshot.hasError
+                                ? 'Error loading employees'
+                                : 'No employees available',
                             style: const TextStyle(color: AppColor.primary6),
                           );
                         }
@@ -392,7 +440,10 @@ class _EditTaskContent extends StatelessWidget {
                           value: formState.employeeId ?? employeeId,
                           decoration: InputDecoration(
                             labelText: 'Assign To',
-                            prefixIcon: const Icon(Icons.person, color: AppColor.primary2),
+                            prefixIcon: const Icon(
+                              Icons.person,
+                              color: AppColor.primary2,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -407,7 +458,9 @@ class _EditTaskContent extends StatelessWidget {
                           }).toList(),
                           onChanged: (value) {
                             if (value != null) {
-                              bloc.add(UpdateCreateTaskFormEvent(employeeId: value));
+                              bloc.add(
+                                UpdateCreateTaskFormEvent(employeeId: value),
+                              );
                             }
                           },
                         );
@@ -420,15 +473,17 @@ class _EditTaskContent extends StatelessWidget {
                         onPressed: isLoading
                             ? null
                             : () => submitTask(
-                                  context,
-                                  bloc,
-                                  taskid,
-                                  bloc.titleController.text,
-                                  bloc.descriptionController.text,
-                                  formState.priority.isNotEmpty ? formState.priority : priority,
-                                  formState.employeeId ?? employeeId ?? '',
-                                  formState.dueDate ?? dueDate,
-                                ),
+                                context,
+                                bloc,
+                                taskid,
+                                bloc.titleController.text,
+                                bloc.descriptionController.text,
+                                formState.priority.isNotEmpty
+                                    ? formState.priority
+                                    : priority,
+                                formState.employeeId ?? employeeId ?? '',
+                                formState.dueDate ?? dueDate,
+                              ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor.primary5,
                           padding: const EdgeInsets.all(15),
@@ -468,7 +523,17 @@ class _EditTaskContent extends StatelessWidget {
 
 class _CreateTaskContent extends StatelessWidget {
   final Future<void> Function(BuildContext, TaskBloc) pickDate;
-  final void Function(BuildContext, TaskBloc, String?, String, String, String, String?, DateTime?) submitTask;
+  final void Function(
+    BuildContext,
+    TaskBloc,
+    String?,
+    String,
+    String,
+    String,
+    String?,
+    DateTime?,
+  )
+  submitTask;
   final List<String> priorityOptions;
   final Future<List<Profile>> employeesFuture;
 
@@ -515,7 +580,10 @@ class _CreateTaskContent extends StatelessWidget {
                   controller: bloc.titleController,
                   decoration: InputDecoration(
                     labelText: 'Title',
-                    prefixIcon: const Icon(Icons.title, color: AppColor.primary2),
+                    prefixIcon: const Icon(
+                      Icons.title,
+                      color: AppColor.primary2,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -532,7 +600,10 @@ class _CreateTaskContent extends StatelessWidget {
                   maxLines: 4,
                   decoration: InputDecoration(
                     labelText: 'Description',
-                    prefixIcon: const Icon(Icons.description, color: AppColor.primary2),
+                    prefixIcon: const Icon(
+                      Icons.description,
+                      color: AppColor.primary2,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -545,10 +616,15 @@ class _CreateTaskContent extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 DropdownButtonFormField<String>(
-                  value: formState.priority.isEmpty ? 'medium' : formState.priority,
+                  value: formState.priority.isEmpty
+                      ? 'medium'
+                      : formState.priority,
                   decoration: InputDecoration(
                     labelText: 'Priority',
-                    prefixIcon: const Icon(Icons.priority_high, color: AppColor.primary2),
+                    prefixIcon: const Icon(
+                      Icons.priority_high,
+                      color: AppColor.primary2,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -575,13 +651,19 @@ class _CreateTaskContent extends StatelessWidget {
                       key: ValueKey('date_${formState.dueDate}'),
                       controller: TextEditingController(
                         text: formState.dueDate != null
-                            ? formState.dueDate!.toIso8601String().split('T').first
+                            ? formState.dueDate!
+                                  .toIso8601String()
+                                  .split('T')
+                                  .first
                             : '',
                       ),
                       decoration: InputDecoration(
                         labelText: 'Due Date',
                         hintText: 'YYYY-MM-DD',
-                        prefixIcon: const Icon(Icons.calendar_today, color: AppColor.primary2),
+                        prefixIcon: const Icon(
+                          Icons.calendar_today,
+                          color: AppColor.primary2,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -599,9 +681,13 @@ class _CreateTaskContent extends StatelessWidget {
                       return const Center(child: CircularProgressIndicator());
                     }
 
-                    if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                    if (snapshot.hasError ||
+                        !snapshot.hasData ||
+                        snapshot.data!.isEmpty) {
                       return Text(
-                        snapshot.hasError ? 'Error loading employees' : 'No employees available',
+                        snapshot.hasError
+                            ? 'Error loading employees'
+                            : 'No employees available',
                         style: const TextStyle(color: AppColor.primary6),
                       );
                     }
@@ -610,7 +696,10 @@ class _CreateTaskContent extends StatelessWidget {
                       value: formState.employeeId,
                       decoration: InputDecoration(
                         labelText: 'Assign To',
-                        prefixIcon: const Icon(Icons.person, color: AppColor.primary2),
+                        prefixIcon: const Icon(
+                          Icons.person,
+                          color: AppColor.primary2,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -625,12 +714,14 @@ class _CreateTaskContent extends StatelessWidget {
                       }).toList(),
                       onChanged: (value) {
                         if (value != null) {
-                          bloc.add(UpdateCreateTaskFormEvent(employeeId: value));
+                          bloc.add(
+                            UpdateCreateTaskFormEvent(employeeId: value),
+                          );
                         }
                       },
-          );
-        },
-      ),
+                    );
+                  },
+                ),
                 const SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
@@ -638,15 +729,15 @@ class _CreateTaskContent extends StatelessWidget {
                     onPressed: isLoading
                         ? null
                         : () => submitTask(
-                              context,
-                              bloc,
-                              null,
-                              bloc.titleController.text,
-                              bloc.descriptionController.text,
-                              formState.priority,
-                              formState.employeeId,
-                              formState.dueDate,
-                            ),
+                            context,
+                            bloc,
+                            null,
+                            bloc.titleController.text,
+                            bloc.descriptionController.text,
+                            formState.priority,
+                            formState.employeeId,
+                            formState.dueDate,
+                          ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColor.primary5,
                       padding: const EdgeInsets.all(15),

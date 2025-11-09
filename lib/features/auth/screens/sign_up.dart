@@ -119,8 +119,9 @@ class SignUpScreen extends StatelessWidget {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter your email';
                                     }
-                                    if (!value.contains('@')) {
-                                      return 'Please enter a valid email';
+                                    if (!value.contains('@') ||
+                                        value.endsWith('@')) {
+                                      return 'Please enter a valid email (example:user@example.com)';
                                     }
                                     return null;
                                   },

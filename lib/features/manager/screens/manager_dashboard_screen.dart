@@ -301,7 +301,10 @@ class ManagerDashboardScreen extends StatelessWidget {
                                               FetchManagerTasksEvent(),
                                             );
                                           },
-                                          icon: const Icon(Icons.refresh),
+                                          icon: const Icon(
+                                            Icons.refresh,
+                                            color: AppColor.primary2,
+                                          ),
                                         ),
                                         SizedBox(width: 220),
                                         IconButton(
@@ -314,7 +317,10 @@ class ManagerDashboardScreen extends StatelessWidget {
                                               ),
                                             );
                                           },
-                                          icon: Icon(Icons.notifications),
+                                          icon: Icon(
+                                            Icons.notifications,
+                                            color: AppColor.primary2,
+                                          ),
                                         ),
                                       ],
                                     ),

@@ -11,4 +11,8 @@ class AppColor {
 
   static const Color primary5 = Color(0xFF673AB7);
   static const Color primary6 = Color(0xFF888FA5);
+
+  static const Color statusCompleted = Colors.green;
+  static const Color statusInProgress = Colors.orange;
+  static const Color statuspending = Colors.red;
 }

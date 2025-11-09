@@ -37,6 +37,13 @@ class StatusFiltersBar extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColor.primary5.withOpacity(0.2),
+                                blurRadius: 5,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
                             color: isSelected
                                 ? AppColor.primary3
                                 : AppColor.primary5,
