@@ -127,6 +127,16 @@ lib/
 - **Supabase Streams** for real-time updates
 
 
+## 🏗️ Output
+- **Manager Flow**
+https://github.com/user-attachments/assets/3c2b65cc-8b6c-4ff8-8fbb-f9f8e1738707
+
+- **Employee Flow**
+
+
+https://github.com/user-attachments/assets/86eafdfc-d8c1-4648-bd4e-3c290ed1d3fa
+
+
 
 
 
