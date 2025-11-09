@@ -16,6 +16,9 @@ A Flutter application for managing tasks in a team environment using Supabase.
 - Add comments to tasks
 - Real-time updates
 
+
+## Splash Screen With Animations 
+
 ## 🛠 Technologies
 
 - **Flutter** (^3.9.2)
