@@ -32,14 +32,32 @@ class SignUpScreen extends StatelessWidget {
                     MaterialPageRoute(builder: (context) => LoginInScreen()),
                   );
                 } else if (state is AuthError) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Error: ${state.message}'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
+                  final String errorMessage = state.message.toLowerCase();
+                  if (errorMessage.contains('user already registered') ||
+                      errorMessage.contains('email already in use') ||
+                      errorMessage.contains('already exists')) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'error occurred: This email address is already registered Please use a different email.',
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'An unexpected error occurred. Please check your internet connection',
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
                 }
               },
+
               child: SafeArea(
                 child: Center(
                   child: Padding(
