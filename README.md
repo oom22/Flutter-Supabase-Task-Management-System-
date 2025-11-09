@@ -1,450 +1,220 @@
 # Task Manager Project - Team Task Management System 🎯
 
----
-
-## 📋 Project Introduction
-
-
-
-This project will give you an excellent opportunity to apply what you've learned in building a complete application that solves a real workplace problem. You will build a system that helps teams organize their tasks and track their progress efficiently, where managers can create tasks and distribute them to team members, while employees can track their tasks and update their status.
-
-Through this project, you will learn:
-- State management using **Bloc Pattern**
-- Working with cloud databases **Supabase**
-- Using **Bloc** for State mangmant
-- **Git_it** dependency injection
-- Building professional and responsive user interfaces
-- Handling real-time updates
-- Managing permissions and different roles
-- Using **Git** for version control
-
-**Submission Date:** Next Sunday (9/11/2025) 
-**Type Project:** Work as team (With your team)
-**Submission Method:** Github Class room
-
-We wish you an enjoyable and beneficial experience! 💪
+A comprehensive Flutter application for managing tasks in a team environment, where managers can create, assign, and track tasks, while employees can view their assigned tasks, update their status, and add comments.
 
 ---
 
-## 🎯 Technical Requirements
+## 📋 Table of Contents
 
-### 1. Database and Backend
-- **Supabase** for database and authentication management
-- **Authentication** (Email/Password)
-- **Real-time Subscriptions** for instant updates
-
-### 2. State Management and Tools
-- **Bloc Pattern** for State Management
-- **Git_it** dependency injection
-- **Git & GitHub** for version control
-- **Local Storage Service** for saving data locally when needed
-
-### 3. Functional Requirements
-- Login and logout
-- Different permissions for each role (Manager/Employee)
-- Separate user interfaces based on role
-- Task system
+- [Features](#-features)
+- [Technologies Used](#-technologies-used)
+- [Prerequisites](#-prerequisites)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
+- [Project Structure](#-project-structure)
+- [Database Schema](#-database-schema)
+- [Usage](#-usage)
+- [Architecture](#-architecture)
+- [Screenshots](#-screenshots)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
-## ✅ Required Tasks (Tasks Breakdown)
+## ✨ Features
 
-### Phase 1: Setup and Configuration
-- [ ] Create new Flutter project
-- [ ] Setup Supabase Project
-- [ ] Create database tables (see tables below)
-- [ ] Setup Authentication in Supabase
-- [ ] Initialize Git Repository
-- [ ] Add required libraries (Dependencies)
+### 🔐 Authentication
+- **Sign Up**: Register new users with email/password
+- **Role Selection**: Choose between Manager or Employee role during registration
+- **Sign In**: Secure login with email and password
+- **Error Handling**: User-friendly error messages for authentication failures
+- **Session Management**: Automatic session handling with Supabase
 
-### Phase 2: Authentication System
-- [ ] Login screen
-- [ ] Sign Up screen with role selection
-- [ ] Auth Bloc
-- [ ] Local Storage for saving user data
-- [ ] Verify user permissions
+### 👨‍💼 Manager Features
+- **Dashboard**: Overview with statistics and charts
+- **Create Tasks**: Create new tasks with title, description, priority, and due date
+- **Assign Tasks**: Assign tasks to specific employees
+- **Edit Tasks**: Modify existing tasks
+- **Delete Tasks**: Cancel/delete tasks (sets status to 'cancelled')
+- **View All Tasks**: See all tasks created by the manager
+- **Statistics**: Pie charts and stat cards showing task distribution
+- **Overdue Tasks**: Visual highlighting of overdue tasks
+- **Real-time Updates**: Instant updates when tasks are modified
 
-### Phase 3: Manager Interface (Manager Dashboard)
-**Essentials (Must Have):**
-- [ ] Main Dashboard with overview
-- [ ] Create new task screen
-- [ ] Assign task to specific employee
-- [ ] Set Priority and Due Date
-- [ ] Display list of all tasks
-- [ ] Filter tasks (All/In Progress/Completed)
-- [ ] Edit Tasks
-- [ ] Delete Tasks
-- [ ] Display Charts for basic statistics
-- [ ] Highlight Overdue Tasks
+### 👤 Employee Features
+- **Dashboard**: View all assigned tasks
+- **Task Status Update**: Update task status (Pending → In Progress → Completed)
+- **Task Details**: View complete task information
+- **Add Comments**: Add comments to tasks for communication
+- **Real-time Updates**: Instant updates when new tasks are assigned
+- **Overdue Highlighting**: Visual indicators for overdue tasks
 
-**Optional (Nice to Have):**
-- [ ] Advanced task search
-- [ ] Detailed performance reports
-- [ ] Statistics for each employee
-
-### Phase 4: Employee Interface (Employee Dashboard)
-**Essentials (Must Have):**
-- [ ] Display tasks assigned to employee
-- [ ] Update task status (Pending → In Progress → Completed)
-- [ ] Display complete task details
-- [ ] Add comments to task
-
-**Optional (Nice to Have):**
-- [ ] Personal statistics for employee
-- [ ] Display tasks in Calendar View
-- [ ] Reminders for deadlines
-
-### Phase 5: Real-time Updates
-- [ ] Real-time subscriptions for new tasks
-- [ ] Instant update of task status
-- [ ] Instant notifications for manager/employee
-
-### Phase 6: Improvements and Finalization
-- [ ] Improve UI/UX
-- [ ] Error Handling
-- [ ] Loading States
-- [ ] Responsive Design
-- [ ] Write comprehensive README.md
+### 🔄 Real-time Features
+- **Real-time Task Updates**: Automatic updates using Supabase streams
+- **Live Task Status**: Instant status changes across all users
+- **Real-time Comments**: Comments appear immediately for all users
 
 ---
 
-## 📖 User Stories
+## 🛠 Technologies Used
 
-### 🔷 Manager User Stories
+### Frontend
+- **Flutter** (SDK: ^3.9.2)
+- **flutter_bloc** (^9.1.1) - State management
+- **get_it** (^9.0.5) - Dependency injection
+- **fl_chart** (^0.69.0) - Charts and statistics
+- **calendar_date_picker2** (^2.0.1) - Date picker
+- **dart_mappable** (^4.6.1) - Object mapping
 
-#### Essential:
-1. **As a manager, I want to create a new task**
-   - So I can distribute work to the team
-   - I should be able to write a title, description, set priority and deadline
+### Backend & Database
+- **Supabase** (^2.10.3) - Backend as a Service
+  - Authentication
+  - PostgreSQL Database
+  - Real-time subscriptions
+- **flutter_dotenv** (^6.0.0) - Environment variables
 
-2. **As a manager, I want to assign task to a specific employee**
-   - So the employee knows their responsibilities
-   - I should see a list of all available employees
-
-3. **As a manager, I want to see all tasks and their status**
-   - So I can track work progress in the team
-   - I should see tasks classified by status (pending/in progress/completed)
-
-4. **As a manager, I want to edit or delete any task**
-   - So I can correct mistakes or cancel unnecessary tasks
-   - A confirmation message should appear before deletion
-
-5. **As a manager, I want to see statistics of overdue tasks**
-   - So I can track tasks that have passed their deadline
-   - They should appear with a clear alert
-
-6. **As a manager, I want to see a Dashboard with statistics**
-   - So I get a quick overview of team performance
-   - It should contain Charts showing task distribution
-
-#### Optional:
-7. **As a manager, I want to filter tasks by multiple criteria**
-   - So I can find specific tasks quickly
-   - I should be able to filter by (status/employee/priority/date)
-
-8. **As a manager, I want to see detailed performance reports**
-   - So I can evaluate each employee's performance
-   - Should include: number of completed tasks, average completion time, percentage of overdue tasks
+### Development Tools
+- **build_runner** (^2.10.1) - Code generation
+- **dart_mappable_builder** (^4.6.1) - Mapper code generation
+- **flutter_lints** (^5.0.0) - Linting rules
 
 ---
 
-### 🔶 Employee User Stories
+## 📦 Prerequisites
 
-#### Essential:
-1. **As an employee, I want to see all tasks assigned to me**
-   - So I know what I need to accomplish
-   - I should see tasks sorted by priority and deadline
+Before you begin, ensure you have the following installed:
 
-2. **As an employee, I want to update task status**
-   - So I can inform the manager of my work progress
-   - I should be able to change status from (pending → in progress → completed)
-
-3. **As an employee, I want to see complete task details**
-   - So I clearly understand what's required of me
-   - I should see (title, description, priority, deadline, comments)
-
-4. **As an employee, I want to add a comment to the task**
-   - So I can communicate with the manager about the task
-   - Comments should appear with date and time of addition
-
-#### Optional:
-5. **As an employee, I want to see my personal performance statistics**
-   - So I can track my performance development
-   - Should include: number of completed tasks, tasks in progress, completion percentage
-
-6. **As an employee, I want to see tasks in Calendar view**
-   - So I can better plan my schedule
-   - Tasks should appear on the calendar according to deadlines
-
-7. **As an employee, I want to receive reminders for deadlines**
-   - So I don't forget urgent tasks
-   - I should receive a notification before the deadline with sufficient time
+- **Flutter SDK** (3.9.2 or higher)
+- **Dart SDK** (included with Flutter)
+- **Android Studio** / **VS Code** with Flutter extensions
+- **Supabase Account** - [Create one here](https://supabase.com)
+- **Git** - For version control
 
 ---
 
-## 🔄 Flow Diagrams
+## 🚀 Installation
 
-### 1️⃣ Authentication Flow
+### 1. Clone the Repository
 
+```bash
+git clone <repository-url>
+cd bloc-gitit-supabase-project-sao
 ```
-Start
-   ↓
-[Splash Screen]
-   ↓
-Is user logged in?
-   ↓
-   ├─→ Yes → Determine role
-   │            ↓
-   │     ┌──────────┴──────────┐
-   │     ↓                     ↓
-   │  [Manager Dashboard]  [Employee Dashboard]
-   │
-   └─→ No → [Login Screen]
-              ↓
-         ┌────┴────┐
-         ↓         ↓
-      [Login]   [Sign Up]
-         │         │
-         └────┬────┘
-              ↓
-        Successful registration?
-              ↓
-         ┌────┴────┐
-         ↓         ↓
-       Yes       No (Error message)
-         ↓
-   [Determine role]
-         ↓
-   ┌─────────┴─────────┐
-   ↓                   ↓
-Manager Dashboard   Employee Dashboard
+
+### 2. Install Dependencies
+
+```bash
+flutter pub get
+```
+
+### 3. Generate Code
+
+Run the build runner to generate mapper code:
+
+```bash
+flutter pub run build_runner build --delete-conflicting-outputs
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+urlSupa=your_supabase_url
+keySupa=your_supabase_anon_key
+```
+
+**Note**: Replace `your_supabase_url` and `your_supabase_anon_key` with your actual Supabase credentials.
+
+### 5. Setup Supabase Database
+
+You need to create the following database structure in your Supabase project:
+
+#### Required Tables
+
+1. **Profiles Table**
+   - `id` (UUID, Primary Key, references auth.users)
+   - `full_name` (TEXT, NOT NULL)
+   - `role` (user_role enum, default: 'employee')
+   - `avatar_url` (TEXT, optional)
+   - `created_at` (TIMESTAMP, default: NOW())
+
+2. **Tasks Table**
+   - `id` (UUID, Primary Key)
+   - `title` (TEXT, NOT NULL)
+   - `description` (TEXT, optional)
+   - `status` (task_status enum, default: 'pending')
+   - `priority` (task_priority enum, default: 'medium')
+   - `due_date` (TIMESTAMP, optional)
+   - `created_by` (UUID, references auth.users, NOT NULL)
+   - `assigned_to` (UUID, references auth.users, optional)
+   - `created_at` (TIMESTAMP, default: NOW())
+   - `updated_at` (TIMESTAMP, default: NOW())
+   - `completed_at` (TIMESTAMP, optional)
+
+3. **Task Comments Table**
+   - `id` (UUID, Primary Key)
+   - `task_id` (UUID, references tasks, ON DELETE CASCADE)
+   - `user_id` (UUID, references auth.users)
+   - `comment` (TEXT, NOT NULL)
+   - `created_at` (TIMESTAMP, default: NOW())
+
+#### Required Enums
+
+1. **user_role**: 'manager', 'employee'
+2. **task_status**: 'pending', 'in_progress', 'completed', 'cancelled'
+3. **task_priority**: 'low', 'medium', 'high', 'urgent'
+
+#### Required Triggers
+
+- Create a trigger function to automatically create a profile when a new user signs up
+- The trigger should extract role and full_name from user metadata
+- Default role to 'employee' if not specified or invalid
+
+#### Setup Row Level Security (RLS)
+
+Enable RLS on all tables and create appropriate policies for your use case to ensure data security.
+
+### 6. Run the Application
+
+```bash
+flutter run
 ```
 
 ---
 
-### 2️⃣ Manager Flow - Task Management
+## 📁 Project Structure
 
 ```
-[Manager Dashboard]
-   ↓
-   ├──→ [Display Statistics]
-   │       ↓
-   │    - Number of tasks (All/In Progress/Completed)
-   │    - Charts
-   │    - Overdue tasks
-   │
-   ├──→ [Create New Task]
-   │       ↓
-   │    Fill data:
-   │    - Title
-   │    - Description
-   │    - Priority
-   │    - Deadline
-   │    - Assign employee
-   │       ↓
-   │    [Save Task]
-   │       ↓
-   │    Notification to assigned employee
-   │
-   ├──→ [View All Tasks]
-   │       ↓
-   │    ┌─────────────────┐
-   │    │ Filter by:      │
-   │    │ - Status        │
-   │    │ - Employee      │
-   │    │ - Priority      │
-   │    └─────────────────┘
-   │       ↓
-   │    Select task
-   │       ↓
-   │    [Task Details]
-   │       ↓
-   │    ┌────┴────┐
-   │    ↓         ↓
-   │  [Edit]   [Delete]
-   │    │         │
-   │    └────┬────┘
-   │         ↓
-   │    [Update/Delete in DB]
-   │         ↓
-   │    [Real-time Update]
-   │
-   └──→ [Performance Reports] (Optional)
-          ↓
-       - Each employee's performance
-       - Detailed statistics
-```
-
----
-
-### 3️⃣ Employee Flow - Task Management
-
-```
-[Employee Dashboard]
-   ↓
-   ├──→ [My Assigned Tasks]
-   │       ↓
-   │    Display tasks classified:
-   │    - Pending
-   │    - In Progress
-   │    - Completed
-   │       ↓
-   │    Select task
-   │       ↓
-   │    [Task Details]
-   │       ↓
-   │       ├──→ [Update Status]
-   │       │       ↓
-   │       │    Pending → In Progress → Completed
-   │       │       ↓
-   │       │    [Save Update]
-   │       │       ↓
-   │       │    Notification to manager
-   │       │
-   │       └──→ [Add Comment]
-   │               ↓
-   │            Write comment
-   │               ↓
-   │            [Save Comment]
-   │               ↓
-   │            Appears in comments log
-   │
-   └──→ [My Statistics] (Optional)
-          ↓
-       - Number of completed tasks
-       - Tasks in progress
-       - Completion percentage
-       - Calendar View (Optional)
-```
-
----
-
-### 4️⃣ Real-time Updates Flow
-
-```
-[Event in System]
-   ↓
-   ├──→ New task created
-   │       ↓
-   │    Supabase Real-time Trigger
-   │       ↓
-   │    [Notification to assigned employee]
-   │       ↓
-   │    Update task list automatically
-   │
-   ├──→ Task status changed
-   │       ↓
-   │    Supabase Real-time Trigger
-   │       ↓
-   │    [Notification to manager]
-   │       ↓
-   │    Update Dashboard automatically
-   │
-   └──→ Comment added
-          ↓
-       Supabase Real-time Trigger
-          ↓
-       Update details page for everyone
+lib/
+├── core/
+│   ├── locator/          # Dependency injection setup
+│   ├── models/           # Data models (Tasks, Profile, Comments)
+│   ├── repo/             # Supabase integration
+│   ├── root/             # App initialization
+│   ├── theme/            # App theme and colors
+│   └── utils/            # Utility functions (TaskUtils)
+├── features/
+│   ├── auth/             # Authentication
+│   │   ├── bloc/         # AuthBloc (state management)
+│   │   └── screens/      # Sign In, Sign Up screens
+│   ├── employee/         # Employee features
+│   │   └── screens/      # Employee Dashboard, Task Detail
+│   ├── manager/          # Manager features
+│   │   └── screens/      # Manager Dashboard
+│   ├── notifications/    # Notifications screen
+│   ├── splash/           # Splash screen
+│   └── task/             # Task features
+│       ├── bloc/         # TaskBloc (state management)
+│       └── screens/      # Create/Edit Task screen
+└── main.dart             # App entry point
 ```
 
 ---
 
 ## 🗄️ Database Schema
 
-### 📊 Required Tables:
-
-#### 1️⃣ Profiles Table
-```sql
-CREATE TABLE profiles (
-    id UUID REFERENCES auth.users(id) PRIMARY KEY,
-    full_name TEXT NOT NULL,
-    role user_role DEFAULT 'employee',
-    avatar_url TEXT,
-    created_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-**Fields:**
-- `id`: User identifier (UUID) - linked to authentication table
-- `full_name`: Full name
-- `role`: Role (manager or employee)
-- `avatar_url`: Profile picture link (optional)
-- `created_at`: Account creation date
-
----
-
-#### 2️⃣ Tasks Table
-```sql
-CREATE TABLE tasks (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    title TEXT NOT NULL,
-    description TEXT,
-    status task_status DEFAULT 'pending',
-    priority task_priority DEFAULT 'medium',
-    due_date TIMESTAMP,
-    
-    -- Relationships
-    created_by UUID REFERENCES auth.users(id) NOT NULL,
-    assigned_to UUID REFERENCES auth.users(id),
-    
-    -- Dates
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW(),
-    completed_at TIMESTAMP
-);
-```
-
-**Fields:**
-- `id`: Task identifier (UUID)
-- `title`: Task title
-- `description`: Detailed task description
-- `status`: Status (pending, in_progress, completed, cancelled)
-- `priority`: Priority (low, medium, high, urgent)
-- `due_date`: Deadline
-- `created_by`: Who created the task (manager)
-- `assigned_to`: Which employee the task is assigned to
-- `created_at`: Task creation date
-- `updated_at`: Last update date
-- `completed_at`: Task completion date
-
----
-
-#### 3️⃣ Task Comments Table
-```sql
-CREATE TABLE task_comments (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    task_id UUID REFERENCES tasks(id) ON DELETE CASCADE,
-    user_id UUID REFERENCES auth.users(id),
-    comment TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-**Fields:**
-- `id`: Comment identifier
-- `task_id`: Related task identifier
-- `user_id`: Who wrote the comment
-- `comment`: Comment text
-- `created_at`: Addition date
-
----
-
-### 📌 Custom Types (Enums)
-
-```sql
--- User role type
-CREATE TYPE user_role AS ENUM ('manager', 'employee');
-
--- Task status type
-CREATE TYPE task_status AS ENUM ('pending', 'in_progress', 'completed', 'cancelled');
-
--- Task priority type
-CREATE TYPE task_priority AS ENUM ('low', 'medium', 'high', 'urgent');
-```
-
----
-
-### 🔗 Table Relationships
+### Tables Overview
 
 ```
 auth.users (Supabase Auth)
@@ -464,85 +234,206 @@ tasks
     └─→ task_comments (1:Many)
 ```
 
+### Relationships
+
+- **Users → Profiles**: One-to-one relationship
+- **Users → Tasks**: One-to-many (as creator and assignee)
+- **Tasks → Comments**: One-to-many relationship
+- **Users → Comments**: One-to-many relationship
+
 ---
 
-### 📸 Visual Database Diagram
+## 🏗️ Architecture
 
+### State Management
+
+The application uses the **BLoC (Business Logic Component) pattern** for state management:
+
+- **AuthBloc**: Manages authentication state (login, signup, logout)
+- **TaskBloc**: Manages task-related state (fetching, creating, updating, deleting tasks)
+
+### Dependency Injection
+
+**GetIt** is used for dependency injection:
+- `SupabaseIntegration`: Singleton instance for database operations
+
+### Real-time Updates
+
+**Supabase Streams** are used for real-time updates:
+- Employee tasks stream
+- Manager tasks stream
+- Automatic UI updates when data changes
+
+---
+
+## 📱 Usage
+
+### For Managers
+
+1. **Sign Up** as a Manager
+2. **Create Tasks** using the Floating Action Button
+3. **Assign Tasks** to employees
+4. **View Statistics** on the dashboard
+5. **Edit/Delete Tasks** from task details
+6. **Monitor Progress** through real-time updates
+
+### For Employees
+
+1. **Sign Up** as an Employee
+2. **View Assigned Tasks** on the dashboard
+3. **Update Task Status** (Pending → In Progress → Completed)
+4. **Add Comments** to communicate with managers
+5. **View Task Details** for complete information
+
+---
+
+## 🎨 Features in Detail
+
+### Manager Dashboard
+
+- **Statistics Cards**: Display count of tasks by status (Pending, In Progress, Completed, Total)
+- **Pie Chart**: Visual representation of task distribution
+- **Task List**: All tasks created by the manager
+- **Overdue Highlighting**: Red styling for overdue tasks
+- **Real-time Updates**: Automatic refresh when tasks change
+
+### Employee Dashboard
+
+- **Task Tabs**: Tasks organized by status (Pending, In Progress, Completed)
+- **Task Cards**: Display task title, priority, due date, and status
+- **Status Filters**: Filter tasks by status
+- **Real-time Updates**: Automatic refresh when new tasks are assigned
+
+### Task Detail Screen
+
+- **Complete Information**: Title, description, priority, status, due date
+- **Created By**: Name of the manager who created the task
+- **Assigned To**: Name of the employee assigned to the task
+- **Comments Section**: View and add comments
+- **Status Update**: Change task status (Employees only)
+- **Edit Task**: Edit task details (Managers only)
+- **Delete Task**: Cancel/delete task (Managers only)
+
+### Create/Edit Task Screen
+
+- **Title**: Task title (required)
+- **Description**: Task description (optional)
+- **Priority**: Low, Medium, High, Urgent
+- **Due Date**: Select due date using date picker
+- **Assign Employee**: Select employee from dropdown
+- **Save/Update**: Create new task or update existing task
+
+---
+
+## 🔒 Security
+
+- **Row Level Security (RLS)**: Enabled on all tables
+- **Authentication**: Secure email/password authentication via Supabase
+- **Role-based Access**: Different permissions for managers and employees
+- **Environment Variables**: Sensitive data stored in `.env` file (not committed to Git)
+
+---
+
+## 🐛 Error Handling
+
+The application includes comprehensive error handling:
+
+- **Authentication Errors**: User-friendly error messages
+  - Invalid credentials
+  - Email not confirmed
+  - Network connection errors
+  - User not found
+
+- **Task Operations**: Error handling for all CRUD operations
+- **Loading States**: Visual indicators during data fetching
+- **Empty States**: User-friendly messages when no data is available
+
+---
+
+## 🧪 Testing
+
+To run tests:
+
+```bash
+flutter test
 ```
-┌─────────────────────┐
-│   auth.users        │
-│  (Supabase Auth)    │
-└──────────┬──────────┘
-           │
-           ├──────────────────────────┐
-           │                          │
-           ↓                          ↓
-┌──────────────────────┐   ┌──────────────────────┐
-│     profiles         │   │       tasks          │
-├──────────────────────┤   ├──────────────────────┤
-│ • id (FK)            │   │ • id (PK)            │
-│ • full_name          │   │ • title              │
-│ • role               │   │ • description        │
-│ • avatar_url         │   │ • status             │
-│ • created_at         │   │ • priority           │
-└──────────────────────┘   │ • due_date           │
-                           │ • created_by (FK)    │
-                           │ • assigned_to (FK)   │
-                           │ • created_at         │
-                           │ • updated_at         │
-                           │ • completed_at       │
-                           └──────────┬───────────┘
-                                      │
-                                      ↓
-                           ┌──────────────────────┐
-                           │   task_comments      │
-                           ├──────────────────────┤
-                           │ • id (PK)            │
-                           │ • task_id (FK)       │
-                           │ • user_id (FK)       │
-                           │ • comment            │
-                           │ • created_at         │
-                           └──────────────────────┘
+
+---
+
+## 📝 Code Generation
+
+After modifying models, regenerate mapper code:
+
+```bash
+flutter pub run build_runner build --delete-conflicting-outputs
 ```
 
 ---
 
-## 📝 Important Notes
+## 🚀 Deployment
 
-### ✅ Evaluation Criteria:
-1. **Basic Functions (60%)**
-   - Authentication system works correctly
-   - Manager can create, edit, and delete tasks
-   - Employee can view and update assigned tasks
-   
-2. **State Management (20%)**
-   - Proper use of Bloc
-   - Handle all states (Loading, Success, Error)
+### Android
 
-3. **UI/UX (10%)**
-   - Clean and easy-to-use interfaces
-   - Responsive Design
-   - Clear error handling for user
+```bash
+flutter build apk --release
+```
 
-4. **Code and Best Practices (10%)**
-   - Clean and organized code
-   - Proper use of Git
-   - Clear README.md
+### iOS
 
-### 💡 Tips for Success:
-- Start with essential requirements (Must Have) before optional ones
-- Work on one feature at a time and test it well
-- Use Git Commits regularly
-- Ask for help if you face difficulties
-- Test the application from both roles' perspectives
+```bash
+flutter build ios --release
+```
 
 ---
 
-## 📚 Helpful Resources:
-- [Supabase Documentation](https://supabase.com/docs)
-- [Flutter Bloc Documentation](https://bloclibrary.dev/)
-- [Flutter Documentation](https://flutter.dev/docs)
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
 ---
 
-**Good luck everyone! 🚀**
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 👥 Authors
+
+- Your Team Name
+
+---
+
+## 🙏 Acknowledgments
+
+- **Supabase** for providing an excellent backend solution
+- **Flutter Team** for the amazing framework
+- **BLoC Library** for state management
+- **fl_chart** for beautiful charts
+
+---
+
+## 📞 Support
+
+For support, email your-email@example.com or create an issue in the repository.
+
+---
+
+## 🎯 Future Enhancements
+
+- [ ] Push notifications
+- [ ] Advanced search and filters
+- [ ] Calendar view for tasks
+- [ ] Performance reports
+- [ ] File attachments
+- [ ] Task templates
+- [ ] Recurring tasks
+- [ ] Email notifications
+
+---
+
+**Built with ❤️ using Flutter and Supabase**

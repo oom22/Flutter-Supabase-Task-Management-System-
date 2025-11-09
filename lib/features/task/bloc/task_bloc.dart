@@ -207,23 +207,33 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       await _tasksStreamSubscription?.cancel();
       emit(LoadingTaskState());
 
-      _tasksStreamSubscription = supabaseIntegration
-          .streamEmployeeTasks(currentUserId)
-          .listen(
-            (data) {
-              try {
-                final tasksList = data
-                    .map((item) => TasksMapper.fromMap(item))
-                    .toList();
-                emit(TasksLoadedState(tasks: tasksList));
-              } catch (e) {
-                emit(ErrorState(msg: e.toString()));
-              }
-            },
-            onError: (error) {
-              emit(ErrorState(msg: error.toString()));
-            },
-          );
+      try {
+        final initialData = await supabaseIntegration.fetchEmployeeTasks(currentUserId);
+        final tasksList = initialData
+            .map((item) => TasksMapper.fromMap(item))
+            .toList();
+        emit(TasksLoadedState(tasks: tasksList));
+
+        _tasksStreamSubscription = supabaseIntegration
+            .streamEmployeeTasks(currentUserId)
+            .listen(
+              (data) {
+                try {
+                  final updatedTasksList = data
+                      .map((item) => TasksMapper.fromMap(item))
+                      .toList();
+                  add(UpdateTasksFromStreamEvent(tasks: updatedTasksList));
+                } catch (e) {
+                  add(ErrorFromStreamEvent(error: e.toString()));
+                }
+              },
+              onError: (error) {
+                add(ErrorFromStreamEvent(error: error.toString()));
+              },
+            );
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
     });
 
     on<StartStreamManagerTasksEvent>((event, emit) async {
@@ -236,30 +246,54 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       await _tasksStreamSubscription?.cancel();
       emit(LoadingTaskState());
 
-      _tasksStreamSubscription = supabaseIntegration
-          .streamManagerTasks(currentUserId)
-          .listen(
-            (data) {
-              try {
-                final tasksList = data
-                    .map((item) => TasksMapper.fromMap(item))
-                    .toList();
-                emit(TasksLoadedState(tasks: tasksList));
-              } catch (e) {
-                emit(ErrorState(msg: e.toString()));
-              }
-            },
-            onError: (error) {
-              emit(ErrorState(msg: error.toString()));
-            },
-          );
+      try {
+        final initialData = await supabaseIntegration.fetchManagerTasks(currentUserId);
+        final tasksList = initialData
+            .map((item) => TasksMapper.fromMap(item))
+            .toList();
+        emit(TasksLoadedState(tasks: tasksList));
+
+        _tasksStreamSubscription = supabaseIntegration
+            .streamManagerTasks(currentUserId)
+            .listen(
+              (data) {
+                try {
+                  final updatedTasksList = data
+                      .map((item) => TasksMapper.fromMap(item))
+                      .toList();
+                  add(UpdateTasksFromStreamEvent(tasks: updatedTasksList));
+                } catch (e) {
+                  add(ErrorFromStreamEvent(error: e.toString()));
+                }
+              },
+              onError: (error) {
+                add(ErrorFromStreamEvent(error: error.toString()));
+              },
+            );
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
     });
 
     on<StopStreamEvent>((event, emit) async {
       await _tasksStreamSubscription?.cancel();
       _tasksStreamSubscription = null;
     });
+
+    on<UpdateTasksFromStreamEvent>((event, emit) {
+      emit(TasksLoadedState(tasks: event.tasks));
+    });
+
+    on<ErrorFromStreamEvent>((event, emit) {
+      emit(ErrorState(msg: event.error));
+    });
   }
 
-  
+  @override
+  Future<void> close() {
+    _tasksStreamSubscription?.cancel();
+    titleController.dispose();
+    descriptionController.dispose();
+    return super.close();
+  }
 }

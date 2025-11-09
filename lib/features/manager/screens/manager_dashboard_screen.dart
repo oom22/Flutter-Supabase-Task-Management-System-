@@ -62,13 +62,19 @@ class ManagerDashboardScreen extends StatelessWidget {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('Error: ${state.msg}'),
+                              const Icon(
+                                Icons.error_outline,
+                                size: 64,
+                                color: Colors.red,
+                              ),
                               const SizedBox(height: 20),
-                              ElevatedButton(
-                                onPressed: () {
-                                  taskBloc.add(StartStreamManagerTasksEvent());
-                                },
-                                child: const Text('Retry'),
+                              Text(
+                                'Error: ${state.msg}',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: AppColor.primary2,
+                                ),
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           ),
@@ -81,11 +87,6 @@ class ManagerDashboardScreen extends StatelessWidget {
                     if (state is TasksLoadedState) {
                       tasks = state.tasks;
                     } else if (state is TaskInitial) {
-                      return Scaffold(
-                        body: const Center(child: CircularProgressIndicator()),
-                      );
-                    } else if (state is SuccessState) {
-                      taskBloc.add(StartStreamManagerTasksEvent());
                       return Scaffold(
                         body: const Center(child: CircularProgressIndicator()),
                       );
@@ -102,6 +103,88 @@ class ManagerDashboardScreen extends StatelessWidget {
                     if (tasks.isEmpty) {
                       return Scaffold(
                         backgroundColor: AppColor.primary1,
+                        appBar: AppBar(
+                          backgroundColor: AppColor.primary1,
+                          elevation: 0,
+                          automaticallyImplyLeading: false,
+                          actions: [
+                            IconButton(
+                              onPressed: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const NotificationsScreen(),
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                Icons.notifications,
+                                color: AppColor.primary2,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: const Text(
+                                      'Sign Out',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColor.primary2,
+                                      ),
+                                    ),
+                                    content: Text(
+                                      'Are you sure you want to Sign Out?',
+                                      style: TextStyle(
+                                        color: AppColor.primary2
+                                            .withValues(alpha: 0.8),
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext).pop(),
+                                        child: const Text(
+                                          'Cancel',
+                                          style: TextStyle(
+                                            color: AppColor.primary2,
+                                          ),
+                                        ),
+                                      ),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.red,
+                                        ),
+                                        onPressed: () async {
+                                          Navigator.of(dialogContext).pop();
+                                          await Navigator.pushReplacement(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const LoginInScreen(),
+                                            ),
+                                          );
+                                        },
+                                        child: const Text(
+                                          'Sign Out',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.logout_outlined,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+                        ),
                         floatingActionButton: FloatingActionButton(
                           onPressed: () async {
                             final result = await Navigator.push(
@@ -178,15 +261,6 @@ class ManagerDashboardScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 20),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          taskBloc.add(
-                                            StartStreamManagerTasksEvent(),
-                                          );
-                                        },
-                                        child: const Text('Refresh'),
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -201,6 +275,88 @@ class ManagerDashboardScreen extends StatelessWidget {
                       length: tasksByStatus.length,
                       child: Scaffold(
                         backgroundColor: AppColor.primary1,
+                        appBar: AppBar(
+                          backgroundColor: AppColor.primary1,
+                          elevation: 0,
+                          automaticallyImplyLeading: false,
+                          actions: [
+                            IconButton(
+                              onPressed: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const NotificationsScreen(),
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                Icons.notifications,
+                                color: AppColor.primary2,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: const Text(
+                                      'Sign Out',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColor.primary2,
+                                      ),
+                                    ),
+                                    content: Text(
+                                      'Are you sure you want to Sign Out?',
+                                      style: TextStyle(
+                                        color: AppColor.primary2
+                                            .withValues(alpha: 0.8),
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext).pop(),
+                                        child: const Text(
+                                          'Cancel',
+                                          style: TextStyle(
+                                            color: AppColor.primary2,
+                                          ),
+                                        ),
+                                      ),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.red,
+                                        ),
+                                        onPressed: () async {
+                                          Navigator.of(dialogContext).pop();
+                                          await Navigator.pushReplacement(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const LoginInScreen(),
+                                            ),
+                                          );
+                                        },
+                                        child: const Text(
+                                          'Sign Out',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.logout_outlined,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+                        ),
                         floatingActionButton: FloatingActionButton(
                           onPressed: () async {
                             final result = await Navigator.push(
@@ -228,102 +384,6 @@ class ManagerDashboardScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      children: [
-                                        IconButton(
-                                          onPressed: () {
-                                            showDialog(
-                                              context: context,
-                                              builder: (dialogContext) => AlertDialog(
-                                                title: const Text(
-                                                  'Sign Out',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColor.primary2,
-                                                  ),
-                                                ),
-                                                content: Text(
-                                                  'Are you sure you want to Sign Out?',
-                                                  style: TextStyle(
-                                                    color: AppColor.primary2
-                                                        .withValues(alpha: 0.8),
-                                                  ),
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          dialogContext,
-                                                        ).pop(),
-                                                    child: const Text(
-                                                      'Cancel',
-                                                      style: TextStyle(
-                                                        color:
-                                                            AppColor.primary2,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  ElevatedButton(
-                                                    style:
-                                                        ElevatedButton.styleFrom(
-                                                          backgroundColor:
-                                                              Colors.red,
-                                                        ),
-                                                    onPressed: () async {
-                                                      await Navigator.pushReplacement(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                          builder: (context) =>
-                                                              const LoginInScreen(),
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: const Text(
-                                                      'Sign Out',
-                                                      style: TextStyle(
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                          icon: Icon(
-                                            Icons.logout_outlined,
-                                            color: Colors.red,
-                                          ),
-                                        ),
-
-                                        IconButton(
-                                          onPressed: () {
-                                            taskBloc.add(
-                                              StartStreamManagerTasksEvent(),
-                                            );
-                                          },
-                                          icon: const Icon(
-                                            Icons.refresh,
-                                            color: AppColor.primary2,
-                                          ),
-                                        ),
-                                        SizedBox(width: 220),
-                                        IconButton(
-                                          onPressed: () async {
-                                            await Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    const NotificationsScreen(),
-                                              ),
-                                            );
-                                          },
-                                          icon: Icon(
-                                            Icons.notifications,
-                                            color: AppColor.primary2,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
                                     const SizedBox(height: 10),
                                     Text(
                                       'Hello $fullName!',

@@ -68,3 +68,13 @@ class StartStreamEmployeeTasksEvent extends TaskEvent {}
 class StartStreamManagerTasksEvent extends TaskEvent {}
 
 class StopStreamEvent extends TaskEvent {}
+
+class UpdateTasksFromStreamEvent extends TaskEvent {
+  final List<Tasks> tasks;
+  UpdateTasksFromStreamEvent({required this.tasks});
+}
+
+class ErrorFromStreamEvent extends TaskEvent {
+  final String error;
+  ErrorFromStreamEvent({required this.error});
+}
