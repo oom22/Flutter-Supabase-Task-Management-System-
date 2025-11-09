@@ -15,6 +15,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   StreamSubscription<List<Map<String, dynamic>>>? _tasksStreamSubscription;
+  StreamSubscription<List<Map<String, dynamic>>>? _commentsStreamSubscription;
 
   Map<String, List<Tasks>> groupTasksByStatus(List<Tasks> tasks) {
     final grouped = <String, List<Tasks>>{
@@ -148,6 +149,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
     on<AddCommentEvent>((event, emit) async {
       try {
+        final previousState = state;
+        
         emit(AddingCommentState());
         final currentUserId = supabaseIntegration.getCurrentUserId();
         if (currentUserId == null) {
@@ -160,12 +163,26 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           comment: event.comment,
         );
         
-        final commentsResponse = await supabaseIntegration.fetchTaskComments(event.taskId);
-        final commentsList = commentsResponse
-            .map((item) => TasksCommentsMapper.fromMap(item))
-            .toList();
-        
-        emit(CommentsLoadedState(comments: commentsList));
+      
+        if (previousState is CommentsLoadedState || _commentsStreamSubscription != null) {
+          try {
+            final response = await supabaseIntegration.fetchTaskComments(event.taskId);
+            final commentsList = response
+                .map((item) => TasksCommentsMapper.fromMap(item))
+                .toList();
+            emit(CommentsLoadedState(comments: commentsList));
+          } catch (e) {
+            if (previousState is CommentsLoadedState) {
+              emit(previousState);
+            } else {
+              emit(SuccessState());
+            }
+          }
+        } else if (previousState is TasksLoadedState) {
+          emit(previousState);
+        } else {
+          emit(SuccessState());
+        }
       } catch (e) {
         emit(ErrorState(msg: e.toString()));
       }
@@ -287,11 +304,53 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<ErrorFromStreamEvent>((event, emit) {
       emit(ErrorState(msg: event.error));
     });
+
+    on<StartStreamTaskCommentsEvent>((event, emit) async {
+      await _commentsStreamSubscription?.cancel();
+
+      try {
+        final initialData = await supabaseIntegration.fetchTaskComments(event.taskId);
+        final commentsList = initialData
+            .map((item) => TasksCommentsMapper.fromMap(item))
+            .toList();
+        emit(CommentsLoadedState(comments: commentsList));
+
+        _commentsStreamSubscription = supabaseIntegration
+            .streamTaskComments(event.taskId)
+            .listen(
+              (data) {
+                try {
+                  final updatedCommentsList = data
+                      .map((item) => TasksCommentsMapper.fromMap(item))
+                      .toList();
+                  add(UpdateCommentsFromStreamEvent(comments: updatedCommentsList));
+                } catch (e) {
+                  add(ErrorFromStreamEvent(error: e.toString()));
+                }
+              },
+              onError: (error) {
+                add(ErrorFromStreamEvent(error: error.toString()));
+              },
+            );
+      } catch (e) {
+        emit(ErrorState(msg: e.toString()));
+      }
+    });
+
+    on<StopStreamCommentsEvent>((event, emit) async {
+      await _commentsStreamSubscription?.cancel();
+      _commentsStreamSubscription = null;
+    });
+
+    on<UpdateCommentsFromStreamEvent>((event, emit) {
+      emit(CommentsLoadedState(comments: event.comments));
+    });
   }
 
   @override
   Future<void> close() {
     _tasksStreamSubscription?.cancel();
+    _commentsStreamSubscription?.cancel();
     titleController.dispose();
     descriptionController.dispose();
     return super.close();

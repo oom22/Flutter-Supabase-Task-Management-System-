@@ -78,3 +78,15 @@ class ErrorFromStreamEvent extends TaskEvent {
   final String error;
   ErrorFromStreamEvent({required this.error});
 }
+
+class StartStreamTaskCommentsEvent extends TaskEvent {
+  final String taskId;
+  StartStreamTaskCommentsEvent({required this.taskId});
+}
+
+class StopStreamCommentsEvent extends TaskEvent {}
+
+class UpdateCommentsFromStreamEvent extends TaskEvent {
+  final List<TasksComments> comments;
+  UpdateCommentsFromStreamEvent({required this.comments});
+}

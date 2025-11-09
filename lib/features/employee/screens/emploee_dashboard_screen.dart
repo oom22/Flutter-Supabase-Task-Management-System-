@@ -40,8 +40,8 @@ class EmployeeDashboardScreen extends StatelessWidget {
                 },
                 child: BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, state) {
-                    if (state is LoadingTaskState ||
-                        state is AddingCommentState) {
+     
+                    if (state is LoadingTaskState) {
                       return Scaffold(
                         body: const Center(child: CircularProgressIndicator()),
                       );
@@ -91,6 +91,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
                         appBar: AppBar(
                           backgroundColor: AppColor.primary1,
                           elevation: 0,
+                          automaticallyImplyLeading: false,
                           actions: [
                             IconButton(
                               onPressed: () {
@@ -222,13 +223,14 @@ class EmployeeDashboardScreen extends StatelessWidget {
                       );
                     }
 
-                    return DefaultTabController(
+                      return DefaultTabController(
                       length: tasksByStatus.length,
                       child: Scaffold(
                         backgroundColor: AppColor.primary1,
                         appBar: AppBar(
                           backgroundColor: AppColor.primary1,
                           elevation: 0,
+                          automaticallyImplyLeading: false,
                           actions: [
                             IconButton(
                               onPressed: () {

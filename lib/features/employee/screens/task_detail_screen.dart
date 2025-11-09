@@ -40,7 +40,8 @@ class TaskDetailScreen extends StatelessWidget {
     final supabaseIntegration = GetIt.I<SupabaseIntegration>();
 
     return BlocProvider(
-      create: (context) => TaskBloc(),
+      create: (context) => TaskBloc()
+        ..add(StartStreamTaskCommentsEvent(taskId: taskId)),
       child: Builder(
         builder: (context) {
           final taskBloc = context.read<TaskBloc>();
@@ -573,46 +574,47 @@ class TaskDetailScreen extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 15),
-                              FutureBuilder<List<Map<String, dynamic>>>(
-                                future: supabaseIntegration.fetchTaskComments(
-                                  task.id ?? '',
-                                ),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState ==
-                                      ConnectionState.waiting) {
-                                    return const Padding(
-                                      padding: EdgeInsets.all(20.0),
-                                      child: Center(
-                                        child: CircularProgressIndicator(),
-                                      ),
-                                    );
-                                  }
-                                  if (snapshot.hasError ||
-                                      !snapshot.hasData ||
-                                      snapshot.data!.isEmpty) {
-                                    return Padding(
-                                      padding: const EdgeInsets.all(20.0),
-                                      child: Text(
-                                        'No comments yet.',
-                                        style: TextStyle(
-                                          color: AppColor.primary2.withOpacity(
-                                            0.6,
+                              BlocBuilder<TaskBloc, TaskState>(
+                                builder: (context, state) {
+                                  if (state is CommentsLoadedState) {
+                                    if (state.comments.isEmpty) {
+                                      return Padding(
+                                        padding: const EdgeInsets.all(20.0),
+                                        child: Text(
+                                          'No comments yet.',
+                                          style: TextStyle(
+                                            color: AppColor.primary2.withValues(
+                                              alpha: 0.6,
+                                            ),
+                                            fontSize: 14,
                                           ),
-                                          fontSize: 14,
                                         ),
-                                      ),
+                                      );
+                                    }
+                                    return ListView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: state.comments.length,
+                                      itemBuilder: (context, index) {
+                                        final comment = state.comments[index];
+                                        return CommentItem(
+                                          commentData: {
+                                            'id': comment.id,
+                                            'task_id': comment.taskId,
+                                            'user_id': comment.userId,
+                                            'comment': comment.comment,
+                                            'created_at': comment.createdAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
+                                          },
+                                        );
+                                      },
                                     );
                                   }
-                                  return ListView.builder(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: snapshot.data!.length,
-                                    itemBuilder: (context, index) {
-                                      return CommentItem(
-                                        commentData: snapshot.data![index],
-                                      );
-                                    },
+                                  return const Padding(
+                                    padding: EdgeInsets.all(20.0),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
                                   );
                                 },
                               ),

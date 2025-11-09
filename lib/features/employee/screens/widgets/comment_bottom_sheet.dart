@@ -62,6 +62,7 @@ class CommentBottomSheetContent extends StatefulWidget {
 class CommentBottomSheetContentState
     extends State<CommentBottomSheetContent> {
   late TextEditingController commentController;
+  bool _wasAddingComment = false;
 
   @override
   void initState() {
@@ -81,21 +82,42 @@ class CommentBottomSheetContentState
 
     return BlocListener<TaskBloc, TaskState>(
       listener: (context, state) {
-        if (state is CommentsLoadedState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Comment added successfully'),
-              backgroundColor: Colors.green,
-            ),
-          );
-          Navigator.pop(context);
-        } else if (state is ErrorState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error: ${state.msg}'),
-              backgroundColor: Colors.red,
-            ),
-          );
+        if (state is AddingCommentState) {
+          _wasAddingComment = true;
+          return;
+        }
+
+        if (_wasAddingComment && state is! AddingCommentState) {
+          _wasAddingComment = false;
+          
+          if (state is SuccessState || 
+              state is TasksLoadedState || 
+              state is CommentsLoadedState) {
+            commentController.clear();
+            
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Comment added successfully'),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
+              ),
+            );
+            
+            if (mounted && Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+            return;
+          }
+          
+          if (state is ErrorState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Error: ${state.msg}'),
+                backgroundColor: Colors.red,
+              ),
+            );
+            return;
+          }
         }
       },
       child: Padding(

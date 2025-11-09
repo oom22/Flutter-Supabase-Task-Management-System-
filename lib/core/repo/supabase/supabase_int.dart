@@ -197,6 +197,14 @@ class SupabaseIntegration {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  Stream<List<Map<String, dynamic>>> streamTaskComments(String taskId) {
+    return _supabase
+        .from('task_comments')
+        .stream(primaryKey: ['id'])
+        .eq('task_id', taskId)
+        .order('created_at');
+  }
+
   Future<void> updateTaskStatus({
     required String taskId,
     required String status,
