@@ -17,14 +17,14 @@ A Flutter application for managing tasks in a team environment using Supabase.
 - Real-time updates
 
 
-## Splash Screen With Animations 
+## ✨ Splash Screen With Animations 
 
 
 ## ✅ Auth & Data Handling Improvements
 
 * **Secure Error Handling:** Abstracted **Supabase database errors** and replaced them with clear, user-friendly messages.
 * **Input Validation:** Enhanced front-end validation (e.g., precise email format checking).
-* **Code Cleanliness:** Consolidated error notifications for a clean user experience.
+
 
 
 ## 🛠 Technologies
