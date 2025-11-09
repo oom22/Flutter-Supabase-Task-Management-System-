@@ -20,7 +20,7 @@ class ManagerDashboardScreen extends StatelessWidget {
     final authBloc = context.read<AuthBloc>();
 
     return BlocProvider(
-      create: (context) => TaskBloc()..add(FetchManagerTasksEvent()),
+      create: (context) => TaskBloc()..add(StartStreamManagerTasksEvent()),
       child: Builder(
         builder: (context) {
           final taskBloc = context.read<TaskBloc>();
@@ -66,7 +66,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                               const SizedBox(height: 20),
                               ElevatedButton(
                                 onPressed: () {
-                                  taskBloc.add(FetchManagerTasksEvent());
+                                  taskBloc.add(StartStreamManagerTasksEvent());
                                 },
                                 child: const Text('Retry'),
                               ),
@@ -85,7 +85,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                         body: const Center(child: CircularProgressIndicator()),
                       );
                     } else if (state is SuccessState) {
-                      taskBloc.add(FetchManagerTasksEvent());
+                      taskBloc.add(StartStreamManagerTasksEvent());
                       return Scaffold(
                         body: const Center(child: CircularProgressIndicator()),
                       );
@@ -111,7 +111,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                               ),
                             );
                             if (result == true) {
-                              taskBloc.add(FetchManagerTasksEvent());
+                              taskBloc.add(StartStreamManagerTasksEvent());
                             }
                           },
                           backgroundColor: AppColor.primary5,
@@ -182,7 +182,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                                       ElevatedButton(
                                         onPressed: () {
                                           taskBloc.add(
-                                            FetchManagerTasksEvent(),
+                                            StartStreamManagerTasksEvent(),
                                           );
                                         },
                                         child: const Text('Refresh'),
@@ -210,7 +210,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                               ),
                             );
                             if (result == true) {
-                              taskBloc.add(FetchManagerTasksEvent());
+                              taskBloc.add(StartStreamManagerTasksEvent());
                             }
                           },
                           backgroundColor: AppColor.primary5,
@@ -298,7 +298,7 @@ class ManagerDashboardScreen extends StatelessWidget {
                                         IconButton(
                                           onPressed: () {
                                             taskBloc.add(
-                                              FetchManagerTasksEvent(),
+                                              StartStreamManagerTasksEvent(),
                                             );
                                           },
                                           icon: const Icon(
@@ -972,7 +972,7 @@ class ManagerDashboardScreen extends StatelessWidget {
 
                                             onTaskUpdated: () {
                                               taskBloc.add(
-                                                FetchManagerTasksEvent(),
+                                                StartStreamManagerTasksEvent(),
                                               );
                                             },
                                           ),

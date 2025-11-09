@@ -51,16 +51,35 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       try {
         emit(AuthLoading());
 
-        await Supabase.instance.client.auth.signInWithPassword(
-          email: emailController.text,
+        final response = await Supabase.instance.client.auth.signInWithPassword(
+          email: emailController.text.trim(),
           password: passwordController.text,
         );
+
+        if (response.user == null) {
+          emit(AuthError('Login failed. Please try again.'));
+          return;
+        }
 
         emailController.clear();
         passwordController.clear();
         emit(SucsessSignin());
       } catch (e) {
-        emit(AuthError(e.toString()));
+        String errorMessage = e.toString();
+        
+        if (errorMessage.contains('Invalid login credentials') || 
+            errorMessage.contains('invalid_credentials')) {
+          errorMessage = 'Invalid email or password.';
+        } else if (errorMessage.contains('Email not confirmed')) {
+          errorMessage = 'Please confirm your email before signing in.';
+        } else if (errorMessage.contains('Failed host lookup') ||
+                   errorMessage.contains('SocketException')) {
+          errorMessage = 'Cannot connect to server. Please check your internet connection.';
+        } else if (errorMessage.contains('User not found')) {
+          errorMessage = 'No account found with this email.';
+        }
+        
+        emit(AuthError(errorMessage));
       }
     });
   }

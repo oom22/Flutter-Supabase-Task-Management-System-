@@ -17,7 +17,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
     final authBloc = context.read<AuthBloc>();
 
     return BlocProvider(
-      create: (context) => TaskBloc()..add(FetchEmployeeTasksEvent()),
+      create: (context) => TaskBloc()..add(StartStreamEmployeeTasksEvent()),
       child: Builder(
         builder: (context) {
           final taskBloc = context.read<TaskBloc>();
@@ -57,7 +57,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
                               const SizedBox(height: 20),
                               ElevatedButton(
                                 onPressed: () {
-                                  taskBloc.add(FetchEmployeeTasksEvent());
+                                  taskBloc.add(StartStreamEmployeeTasksEvent());
                                 },
                                 child: const Text('Retry'),
                               ),
@@ -77,7 +77,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
                       );
                     } else if (state is SuccessState) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
-                        taskBloc.add(FetchEmployeeTasksEvent());
+                        taskBloc.add(StartStreamEmployeeTasksEvent());
                       });
                       return Scaffold(
                         body: const Center(child: CircularProgressIndicator()),
@@ -244,7 +244,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
                                         IconButton(
                                           onPressed: () {
                                             taskBloc.add(
-                                              FetchEmployeeTasksEvent(),
+                                              StartStreamEmployeeTasksEvent(),
                                             );
                                           },
                                           icon: const Icon(Icons.refresh),
@@ -315,7 +315,7 @@ class EmployeeDashboardScreen extends StatelessWidget {
 
                                             onTaskUpdated: () {
                                               taskBloc.add(
-                                                FetchEmployeeTasksEvent(),
+                                                StartStreamEmployeeTasksEvent(),
                                               );
                                             },
                                           ),

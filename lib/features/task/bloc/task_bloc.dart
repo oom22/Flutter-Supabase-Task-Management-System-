@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -13,6 +14,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final SupabaseIntegration supabaseIntegration = GetIt.I<SupabaseIntegration>();
   final TextEditingController titleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+  StreamSubscription<List<Map<String, dynamic>>>? _tasksStreamSubscription;
 
   Map<String, List<Tasks>> groupTasksByStatus(List<Tasks> tasks) {
     final grouped = <String, List<Tasks>>{
@@ -194,5 +196,70 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         emit(ErrorState(msg: e.toString()));
       }
     });
+
+    on<StartStreamEmployeeTasksEvent>((event, emit) async {
+      final currentUserId = supabaseIntegration.getCurrentUserId();
+      if (currentUserId == null) {
+        emit(ErrorState(msg: 'User not authenticated'));
+        return;
+      }
+
+      await _tasksStreamSubscription?.cancel();
+      emit(LoadingTaskState());
+
+      _tasksStreamSubscription = supabaseIntegration
+          .streamEmployeeTasks(currentUserId)
+          .listen(
+            (data) {
+              try {
+                final tasksList = data
+                    .map((item) => TasksMapper.fromMap(item))
+                    .toList();
+                emit(TasksLoadedState(tasks: tasksList));
+              } catch (e) {
+                emit(ErrorState(msg: e.toString()));
+              }
+            },
+            onError: (error) {
+              emit(ErrorState(msg: error.toString()));
+            },
+          );
+    });
+
+    on<StartStreamManagerTasksEvent>((event, emit) async {
+      final currentUserId = supabaseIntegration.getCurrentUserId();
+      if (currentUserId == null) {
+        emit(ErrorState(msg: 'User not authenticated'));
+        return;
+      }
+
+      await _tasksStreamSubscription?.cancel();
+      emit(LoadingTaskState());
+
+      _tasksStreamSubscription = supabaseIntegration
+          .streamManagerTasks(currentUserId)
+          .listen(
+            (data) {
+              try {
+                final tasksList = data
+                    .map((item) => TasksMapper.fromMap(item))
+                    .toList();
+                emit(TasksLoadedState(tasks: tasksList));
+              } catch (e) {
+                emit(ErrorState(msg: e.toString()));
+              }
+            },
+            onError: (error) {
+              emit(ErrorState(msg: error.toString()));
+            },
+          );
+    });
+
+    on<StopStreamEvent>((event, emit) async {
+      await _tasksStreamSubscription?.cancel();
+      _tasksStreamSubscription = null;
+    });
   }
+
+  
 }

@@ -62,3 +62,9 @@ class UpdateCreateTaskFormEvent extends TaskEvent {
     this.dueDate,
   });
 }
+
+class StartStreamEmployeeTasksEvent extends TaskEvent {}
+
+class StartStreamManagerTasksEvent extends TaskEvent {}
+
+class StopStreamEvent extends TaskEvent {}

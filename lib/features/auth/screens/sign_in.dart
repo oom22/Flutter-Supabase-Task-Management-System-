@@ -58,27 +58,13 @@ class LoginInScreen extends StatelessWidget {
                     }
                   });
                 } else if (state is AuthError) {
-                  final String errorMessage = state.message.toLowerCase();
-                  if (errorMessage.contains('invalid login credentials')) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'error occurred: Invalid email or password.',
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'An unexpected error occurred. Please check your internet connection.',
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.message),
+                      backgroundColor: Colors.red,
+                      duration: const Duration(seconds: 4),
+                    ),
+                  );
                 }
               },
               child: SafeArea(

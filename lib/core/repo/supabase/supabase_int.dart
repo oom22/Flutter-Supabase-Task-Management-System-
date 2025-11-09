@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:task_manager_project/core/models/profile/profile_model.dart';
 import 'package:task_manager_project/core/models/task_comment/task_comment_model.dart';
@@ -228,5 +229,33 @@ class SupabaseIntegration {
         .eq('role', 'employee')
         .order('full_name');
     return response.map((item) => ProfileMapper.fromMap(item)).toList();
+  }
+
+  Stream<List<Map<String, dynamic>>> streamEmployeeTasks(String userId) {
+    return _supabase
+        .from('tasks')
+        .stream(primaryKey: ['id'])
+        .eq('assigned_to', userId)
+        .asyncMap((data) async {
+          final list = data as List;
+          return list
+              .where((task) => (task as Map<String, dynamic>)['status'] != 'cancelled')
+              .toList()
+              .cast<Map<String, dynamic>>();
+        });
+  }
+
+  Stream<List<Map<String, dynamic>>> streamManagerTasks(String managerId) {
+    return _supabase
+        .from('tasks')
+        .stream(primaryKey: ['id'])
+        .eq('created_by', managerId)
+        .asyncMap((data) async {
+          final list = data as List;
+          return list
+              .where((task) => (task as Map<String, dynamic>)['status'] != 'cancelled')
+              .toList()
+              .cast<Map<String, dynamic>>();
+        });
   }
 }
